@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduNova AI — Personalized Learning Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080b14;--bg2:#0d1220;--card:#131c2e;--card2:#192235;--border:#1e2d45;--accent:#4f8eff;--accent2:#7c3aed;--accent3:#06d6a0;--accent4:#f72585;--gold:#fbbf24;--text:#e8edf5;--text2:#8fa3bf;--text3:#4a6380;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-thumb{background:var(--accent);border-radius:3px;}
+.page{display:none;min-height:100vh;}
+.page.active{display:block;animation:fadeUp .4s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+#loginPage{display:flex;align-items:center;justify-content:center;min-height:100vh;background:radial-gradient(ellipse 80% 80% at 50% -20%,rgba(79,142,255,.2),transparent),var(--bg);}
+.login-wrap{width:100%;max-width:420px;padding:20px;}
+.login-logo{text-align:center;margin-bottom:28px;}
+.logo-mark{font-family:'Syne',sans-serif;font-size:40px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.login-logo p{color:var(--text2);font-size:13px;margin-top:5px;}
+.login-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:32px;}
+.login-tabs{display:flex;background:var(--bg2);border-radius:10px;padding:4px;margin-bottom:24px;gap:4px;}
+.ltab{flex:1;padding:10px;text-align:center;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px;color:var(--text2);transition:.3s;border:none;background:none;font-family:'DM Sans',sans-serif;}
+.ltab.active{background:var(--accent);color:white;}
+.lform{display:none;}.lform.active{display:block;}
+.fg{margin-bottom:15px;}
+.fg label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;}
+.fg input,.fg select{width:100%;padding:12px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:9px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:.3s;}
+.fg input:focus,.fg select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,142,255,.1);}
+.fg select option{background:var(--bg2);}
+.btn-primary{width:100%;padding:13px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:10px;color:white;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:.3s;margin-top:5px;}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(79,142,255,.35);}
+.status-msg{text-align:center;padding:10px;border-radius:8px;font-size:13px;margin-top:12px;display:none;}
+.status-msg.error{background:rgba(247,37,133,.15);color:var(--accent4);border:1px solid rgba(247,37,133,.3);}
+.status-msg.success{background:rgba(6,214,160,.15);color:var(--accent3);border:1px solid rgba(6,214,160,.3);}
+.status-msg.loading{background:rgba(79,142,255,.15);color:var(--accent);border:1px solid rgba(79,142,255,.3);}
+#appPage{display:none;flex-direction:column;min-height:100vh;}
+#appPage.active{display:flex;}
+.topbar{position:sticky;top:0;z-index:100;background:rgba(8,11,20,.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 20px;height:60px;display:flex;align-items:center;justify-content:space-between;}
+.brand{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.nav-links{display:flex;gap:2px;overflow-x:auto;}
+.nav-btn{background:none;border:none;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;padding:6px 10px;border-radius:7px;cursor:pointer;transition:.3s;white-space:nowrap;}
+.nav-btn:hover{color:var(--text);background:var(--card);}
+.nav-btn.active{color:var(--accent);background:rgba(79,142,255,.1);}
+.topbar-right{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.xp-badge{background:linear-gradient(135deg,var(--gold),#f97316);color:#000;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;}
+.app-content{flex:1;padding:24px 20px;max-width:1400px;margin:0 auto;width:100%;}
+.hero-banner{background:linear-gradient(135deg,rgba(79,142,255,.12),rgba(124,58,237,.12));border:1px solid rgba(79,142,255,.2);border-radius:16px;padding:24px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:16px;}
+.hero-text h2{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;margin-bottom:7px;}
+.hero-text p{color:var(--text2);font-size:13px;line-height:1.6;}
+.hero-avatar{font-size:66px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+@media(max-width:768px){.g4{grid-template-columns:repeat(2,1fr);}.g2,.g3{grid-template-columns:1fr;}.nav-links{display:none;}}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:16px;text-align:center;}
+.stat-num{font-family:'Syne',sans-serif;font-size:30px;font-weight:800;}
+.stat-lbl{color:var(--text2);font-size:11px;margin-top:3px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;}
+.card-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:600;margin-bottom:11px;}
+.btn{padding:9px 16px;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:.3s;display:inline-flex;align-items:center;gap:6px;}
+.btn-accent{background:linear-gradient(135deg,var(--accent),var(--accent2));color:white;}
+.btn-accent:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(79,142,255,.3);}
+.btn-ghost{background:var(--card2);border:1px solid var(--border);color:var(--text2);}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
+.btn-green{background:linear-gradient(135deg,var(--accent3),#059669);color:white;}
+.inp{width:100%;padding:10px 13px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:.3s;}
+.inp:focus{border-color:var(--accent);}
+select.inp option{background:var(--bg2);}
+textarea.inp{resize:vertical;min-height:80px;}
+.badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:600;}
+.badge-blue{background:rgba(79,142,255,.15);color:var(--accent);}
+.badge-green{background:rgba(6,214,160,.15);color:var(--accent3);}
+.badge-gold{background:rgba(251,191,36,.15);color:var(--gold);}
+.badge-pink{background:rgba(247,37,133,.15);color:var(--accent4);}
+.prog-bar{width:100%;height:7px;background:var(--border);border-radius:4px;overflow:hidden;margin:6px 0;}
+.prog-fill{height:100%;border-radius:4px;transition:width 1s ease;}
+.prog-fill.blue{background:linear-gradient(90deg,var(--accent),var(--accent2));}
+.prog-fill.green{background:linear-gradient(90deg,var(--accent3),var(--accent));}
+.prog-fill.gold{background:linear-gradient(90deg,var(--gold),#f97316);}
+.prog-fill.pink{background:linear-gradient(90deg,var(--accent4),var(--accent2));}
+.chat-wrap{display:grid;grid-template-columns:220px 1fr;gap:16px;height:calc(100vh - 200px);min-height:480px;}
+.tutor-card{background:linear-gradient(135deg,rgba(79,142,255,.1),rgba(124,58,237,.1));border:1px solid rgba(79,142,255,.2);border-radius:13px;padding:16px;text-align:center;}
+.tav-big{font-size:50px;margin-bottom:9px;animation:float 3s ease-in-out infinite;display:block;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+.tname{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:3px;}
+.tstatus{color:var(--accent3);font-size:10px;display:flex;align-items:center;justify-content:center;gap:3px;}
+.tstatus::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--accent3);}
+.chat-main{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--border);border-radius:13px;overflow:hidden;}
+.chat-hdr{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px;background:var(--card2);}
+.chat-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:11px;}
+.msg{display:flex;gap:7px;max-width:80%;animation:msgIn .3s ease;}
+@keyframes msgIn{from{opacity:0;transform:translateY(7px);}to{opacity:1;transform:translateY(0);}}
+.msg.user{align-self:flex-end;flex-direction:row-reverse;}
+.mavatar{width:30px;height:30px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.mbubble{padding:10px 13px;border-radius:12px;font-size:13px;line-height:1.6;}
+.msg.ai .mbubble{background:var(--card2);border:1px solid var(--border);}
+.msg.user .mbubble{background:linear-gradient(135deg,var(--accent),var(--accent2));color:white;}
+.chat-inp{padding:13px 15px;border-top:1px solid var(--border);display:flex;gap:8px;background:var(--card2);}
+.typing-ind{display:flex;gap:4px;align-items:center;padding:10px 13px;background:var(--card2);border:1px solid var(--border);border-radius:12px;width:fit-content;}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--accent2);animation:bounce .9s infinite;}
+.dot:nth-child(2){animation-delay:.15s;}.dot:nth-child(3){animation-delay:.3s;}
+@keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+.upload-zone{border:2px dashed var(--border);border-radius:13px;padding:36px;text-align:center;cursor:pointer;transition:.3s;background:var(--bg2);}
+.upload-zone:hover{border-color:var(--accent);background:rgba(79,142,255,.04);}
+.lang-chips{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0;}
+.lchip{padding:4px 11px;border-radius:20px;font-size:11px;cursor:pointer;border:1px solid var(--border);background:var(--card2);color:var(--text2);transition:.3s;}
+.lchip.active,.lchip:hover{background:var(--accent);border-color:var(--accent);color:white;}
+.scanner-wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media(max-width:768px){.scanner-wrap,.chat-wrap{grid-template-columns:1fr;}}
+.scanner-area{border:2px dashed var(--accent2);border-radius:13px;padding:32px;text-align:center;background:rgba(124,58,237,.04);cursor:pointer;transition:.3s;}
+.scanner-area:hover{background:rgba(124,58,237,.08);}
+.vid-sol{background:var(--card2);border:1px solid var(--border);border-radius:13px;overflow:hidden;}
+.vid-ph{background:linear-gradient(135deg,#0d1220,#192235);height:180px;display:flex;align-items:center;justify-content:center;}
+.play-btn{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;}
+.sol-steps{padding:13px;font-size:12px;color:var(--text2);line-height:1.8;white-space:pre-wrap;max-height:300px;overflow-y:auto;}
+.plat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:13px;}
+.plat-card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:16px;transition:.3s;cursor:pointer;position:relative;}
+.plat-card:hover{transform:translateY(-3px);border-color:var(--accent);}
+.ai-rec{border-color:var(--accent3);background:linear-gradient(135deg,rgba(6,214,160,.05),var(--card));}
+.subj-item{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:13px 16px;margin-bottom:10px;}
+.subj-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;}
+.skill-grid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:14px;background:var(--bg2);border-radius:11px;}
+.snode{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;}
+.ncircle{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;transition:.3s;}
+.ncircle.unlocked{background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 0 14px rgba(79,142,255,.4);}
+.ncircle.locked{background:var(--card2);border:2px solid var(--border);opacity:.5;filter:grayscale(1);}
+.ncircle.mastered{background:linear-gradient(135deg,var(--gold),#f97316);box-shadow:0 0 14px rgba(251,191,36,.4);}
+.nlabel{font-size:9px;color:var(--text2);text-align:center;max-width:55px;}
+.rm-timeline{position:relative;padding-left:26px;}
+.rm-timeline::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--accent),var(--accent2),var(--accent3));}
+.rm-item{position:relative;margin-bottom:16px;padding:13px 16px;background:var(--card2);border:1px solid var(--border);border-radius:11px;}
+.rm-item::before{content:'';position:absolute;left:-21px;top:16px;width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 7px var(--accent);}
+.rm-item.done::before{background:var(--accent3);}
+.rm-item.locked::before{background:var(--text3);}
+.sug-card{background:linear-gradient(135deg,rgba(247,37,133,.08),rgba(124,58,237,.08));border:1px solid rgba(247,37,133,.2);border-radius:13px;padding:16px;margin-top:16px;}
+.sug-list{list-style:none;display:flex;flex-direction:column;gap:8px;margin-top:8px;}
+.sug-list li{display:flex;gap:7px;font-size:12px;color:var(--text2);}
+.sug-list li::before{content:'→';color:var(--accent4);font-weight:700;flex-shrink:0;}
+.career-card{background:linear-gradient(135deg,rgba(251,191,36,.08),rgba(249,115,22,.08));border:1px solid rgba(251,191,36,.2);border-radius:13px;padding:16px;margin-top:16px;}
+.cgap{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid rgba(251,191,36,.1);}
+.cgap:last-child{border-bottom:none;}
+.cgap-lbl{font-size:12px;font-weight:500;min-width:130px;}
+.cgap-bar{flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden;}
+.cgap-fill{height:100%;background:linear-gradient(90deg,var(--gold),#f97316);border-radius:3px;}
+.cgap-pct{font-size:11px;color:var(--gold);font-weight:600;min-width:32px;text-align:right;}
+.ftable-wrap{overflow-x:auto;border-radius:13px;border:1px solid var(--border);}
+.ftable{width:100%;border-collapse:collapse;}
+.ftable th{background:var(--card2);padding:11px 16px;text-align:left;font-size:11px;font-weight:600;color:var(--accent);border-bottom:1px solid var(--border);white-space:nowrap;}
+.ftable td{padding:11px 16px;font-size:12px;color:var(--text2);border-bottom:1px solid var(--border);}
+.ftable tr:last-child td{border-bottom:none;}
+.ftable tr:hover td{background:var(--card2);}
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:10000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(8px);}
+.modal-ov.show{display:flex;}
+.modal-box{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:32px;max-width:400px;width:90%;text-align:center;}
+.modal-timer{font-family:'Syne',sans-serif;font-size:42px;font-weight:800;color:var(--accent3);margin:14px 0;}
+.peer-card{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;align-items:center;gap:10px;transition:.3s;margin-bottom:8px;}
+.peer-card:hover{border-color:var(--accent);}
+.peer-av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--card);border:1px solid var(--accent);border-radius:12px;padding:13px 17px;z-index:9998;display:none;max-width:300px;box-shadow:0 8px 28px rgba(0,0,0,.4);}
+.toast.show{display:flex;align-items:center;gap:9px;animation:slideUp .3s ease;}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+.divider{height:1px;background:var(--border);margin:18px 0;}
+.empty-state{text-align:center;padding:32px;color:var(--text3);}
+.notes-res{background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:16px;margin-top:14px;max-height:400px;overflow-y:auto;}
+.notes-res pre{white-space:pre-wrap;font-size:12px;line-height:1.8;color:var(--text);}
+.fc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:12px;}
+.fc{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px;cursor:pointer;transition:.3s;min-height:80px;}
+.fc:hover{transform:translateY(-3px);border-color:var(--accent);}
+.fcq{font-size:11px;font-weight:600;color:var(--accent);margin-bottom:5px;}
+.fca{font-size:11px;color:var(--text2);display:none;}
+.fc.flipped .fca{display:block;}.fc.flipped .fcq{display:none;}
+.tag{display:inline-block;padding:2px 7px;background:var(--card2);border:1px solid var(--border);border-radius:4px;font-size:10px;color:var(--text2);margin:2px;}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN PAGE ══ -->
+<div id="loginPage" class="page active" style="display:flex;">
+  <div class="login-wrap">
+    <div class="login-logo">
+      <div class="logo-mark">EduNova AI</div>
+      <p>Your Personalized Intelligent Learning Companion</p>
+    </div>
+    <div class="login-card">
+      <div class="login-tabs">
+        <button class="ltab active" id="tab-signin" onclick="switchTab('signin')">Sign In</button>
+        <button class="ltab" id="tab-register" onclick="switchTab('register')">Register</button>
+      </div>
+
+      <!-- SIGN IN FORM -->
+      <div class="lform active" id="form-signin">
+        <div class="fg">
+          <label>Email Address</label>
+          <input type="email" id="si-email" placeholder="you@example.com">
+        </div>
+        <div class="fg">
+          <label>Password</label>
+          <input type="password" id="si-pass" placeholder="••••••••">
+        </div>
+        <div class="status-msg" id="si-status"></div>
+        <button class="btn-primary" onclick="handleSignIn()">Sign In →</button>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div class="lform" id="form-register">
+        <div class="fg">
+          <label>Full Name</label>
+          <input type="text" id="r-name" placeholder="Your full name">
+        </div>
+        <div class="fg">
+          <label>Email Address</label>
+          <input type="email" id="r-email" placeholder="you@example.com">
+        </div>
+        <div class="fg">
+          <label>Password</label>
+          <input type="password" id="r-pass" placeholder="Min 6 characters">
+        </div>
+        <div class="fg">
+          <label>Stream / Grade</label>
+          <select id="r-stream">
+            <option>B.Tech / Engineering</option>
+            <option>Class 12 (Science)</option>
+            <option>GATE / PSU Prep</option>
+            <option>UPSC Preparation</option>
+            <option>MBA / Management</option>
+          </select>
+        </div>
+        <div class="status-msg" id="r-status"></div>
+        <button class="btn-primary" onclick="handleRegister()">Create Account →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MAIN APP ══ -->
+<div id="appPage" class="page">
+  <header class="topbar">
+    <div class="brand">EduNova AI</div>
+    <nav class="nav-links">
+      <button class="nav-btn active" onclick="showSec('dashboard')">🏠 Dashboard</button>
+      <button class="nav-btn" onclick="showSec('tutor')">🤖 AI Tutor</button>
+      <button class="nav-btn" onclick="showSec('videonotes')">🎬 Video Notes</button>
+      <button class="nav-btn" onclick="showSec('doubt')">🔍 Doubt Scanner</button>
+      <button class="nav-btn" onclick="showSec('courses')">🌍 Courses</button>
+      <button class="nav-btn" onclick="showSec('progress')">📈 Progress</button>
+      <button class="nav-btn" onclick="showSec('features')">✨ Features</button>
+    </nav>
+    <div class="topbar-right">
+      <span class="xp-badge" id="xpBadge">⚡ 0 XP</span>
+      <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;cursor:pointer;" onclick="handleLogout()">👤</div>
+    </div>
+  </header>
+  <div style="width:100%;height:3px;background:var(--border);"><div id="sessionBar" style="height:100%;background:linear-gradient(90deg,var(--accent3),var(--accent));width:0%;transition:width 1s;"></div></div>
+
+  <main class="app-content">
+
+    <!-- DASHBOARD -->
+    <section id="sec-dashboard">
+      <div class="hero-banner">
+        <div class="hero-text">
+          <h2 id="heroGreeting">Good Morning! 🌟</h2>
+          <p>You're on a <strong style="color:var(--accent)" id="streakTxt">1-day streak</strong>. Today's goal: Complete 2 topics. Your <strong style="color:var(--accent3)">DRDO</strong> target is 68 days away!</p>
+          <div style="display:flex;gap:9px;margin-top:12px;flex-wrap:wrap;">
+            <button class="btn btn-accent" onclick="showSec('tutor')">Chat with AI Tutor</button>
+            <button class="btn btn-ghost" onclick="showSec('progress')">View Roadmap</button>
+          </div>
+        </div>
+        <div class="hero-avatar">🧑‍💻</div>
+      </div>
+      <div class="g4">
+        <div class="stat-card"><div class="stat-num" style="color:var(--accent)" id="scoreNum">84%</div><div class="stat-lbl">Overall Score</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--accent2)" id="topicsNum">47</div><div class="stat-lbl">Topics Mastered</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--accent3)" id="xpNum">0</div><div class="stat-lbl">XP Earned</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--accent4)" id="streakNum">1🔥</div><div class="stat-lbl">Day Streak</div></div>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:13px;padding:16px;margin-bottom:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;">
+          <span style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px;">⚡ Level <span id="levelNum">1</span></span>
+          <span style="color:var(--text2);font-size:12px;"><span id="xpDisplay">0</span> / 500 XP</span>
+        </div>
+        <div class="prog-bar"><div class="prog-fill blue" id="xpBar" style="width:0%"></div></div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-title">🕰️ Prerequisite Time Machine</div>
+          <div style="background:rgba(79,142,255,.08);border:1px solid rgba(79,142,255,.2);border-radius:10px;padding:13px;margin-bottom:12px;">
+            <div style="font-weight:600;font-size:12px;color:var(--accent);margin-bottom:4px;">⚠️ AI Noticed a Gap</div>
+            <div style="font-size:12px;color:var(--text2);line-height:1.6;">Struggling with <strong>Op-Amp Circuits</strong>? Root cause: missed <strong>Basic Transistors</strong>. Fix the foundation first!</div>
+          </div>
+          <button class="btn btn-accent" onclick="showToast('🎯 Loading 2-min Refresh...');addXP(15);">▶ Start 2-min Refresh</button>
+        </div>
+        <div class="card">
+          <div class="card-title">🌌 Knowledge Nebula (Skill Tree)</div>
+          <div class="skill-grid">
+            <div class="snode" onclick="showToast('🏆 Mastered!')"><div class="ncircle mastered">🏆</div><div class="nlabel">Basic Math</div></div>
+            <div class="snode" onclick="showToast('🏆 Mastered!')"><div class="ncircle mastered">⚡</div><div class="nlabel">Physics</div></div>
+            <div class="snode" onclick="showToast('🔓 In Progress!');addXP(10)"><div class="ncircle unlocked">💻</div><div class="nlabel">Python</div></div>
+            <div class="snode" onclick="showToast('🔓 Unlocked!');addXP(10)"><div class="ncircle unlocked">🔌</div><div class="nlabel">Circuits</div></div>
+            <div class="snode" onclick="showToast('🔒 Complete Circuits first')"><div class="ncircle locked">🤖</div><div class="nlabel">AI/ML</div></div>
+            <div class="snode" onclick="showToast('🔒 Complete AI/ML first')"><div class="ncircle locked">🔒</div><div class="nlabel">Security Bot</div></div>
+            <div class="snode" onclick="showToast('🔒 Final Goal!')"><div class="ncircle locked">🚀</div><div class="nlabel">DRDO Prep</div></div>
+            <div class="snode" onclick="showToast('🔒 Complete Circuits first')"><div class="ncircle locked">🌐</div><div class="nlabel">Networks</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title">⚡ Micro-Summaries</div>
+        <div class="g3">
+          <div style="background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:12px;text-align:center;"><div style="font-size:24px;margin-bottom:6px;">🔌</div><div style="font-weight:600;font-size:12px;margin-bottom:7px;">Op-Amp Basics</div><button class="btn btn-accent" style="font-size:11px;padding:5px 10px;width:100%;" onclick="getMicroSummary('Op-Amp Basics')">▶ Play</button></div>
+          <div style="background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:12px;text-align:center;"><div style="font-size:24px;margin-bottom:6px;">💻</div><div style="font-weight:600;font-size:12px;margin-bottom:7px;">Python Functions</div><button class="btn btn-accent" style="font-size:11px;padding:5px 10px;width:100%;" onclick="getMicroSummary('Python Functions')">▶ Play</button></div>
+          <div style="background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:12px;text-align:center;"><div style="font-size:24px;margin-bottom:6px;">⚡</div><div style="font-weight:600;font-size:12px;margin-bottom:7px;">Ohm's Law</div><button class="btn btn-accent" style="font-size:11px;padding:5px 10px;width:100%;" onclick="getMicroSummary('Ohm Law')">▶ Play</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">👥 Study Squad</div>
+        <div class="peer-card"><div class="peer-av">👦</div><div style="flex:1;"><div style="font-weight:600;font-size:13px;">Arjun M. — Pune</div><div style="color:var(--text2);font-size:11px;">📖 Digital Electronics · Active now</div></div><button class="btn btn-green" style="font-size:11px;padding:5px 10px;" onclick="showToast('🎮 Challenge started!');addXP(20);">Challenge</button></div>
+        <div class="peer-card"><div class="peer-av">👧</div><div style="flex:1;"><div style="font-weight:600;font-size:13px;">Sneha R. — Aurangabad</div><div style="color:var(--text2);font-size:11px;">📖 Control Systems · Active</div></div><button class="btn btn-green" style="font-size:11px;padding:5px 10px;" onclick="showToast('🎮 Connecting...');addXP(20);">Challenge</button></div>
+      </div>
+    </section>
+
+    <!-- AI TUTOR -->
+    <section id="sec-tutor" style="display:none;">
+      <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:700;margin-bottom:5px;">🤖 AI Tutor</div>
+      <div style="color:var(--text2);font-size:13px;margin-bottom:22px;">Real AI powered by Google Gemini — personalize your tutor below.</div>
+      <div class="chat-wrap">
+        <div style="display:flex;flex-direction:column;gap:12px;overflow-y:auto;">
+          <div class="tutor-card">
+            <span class="tav-big" id="tutorAv">🧑‍🏫</span>
+            <div class="tname" id="tutorNm">Prof. Nova</div>
+            <div class="tstatus">Online · Gemini AI</div>
+            <div style="margin-top:11px;text-align:left;">
+              <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Personality</label>
+              <select class="inp" id="personalitySel" onchange="changeTutor(this.value)">
+                <option value="friendly">😊 Friendly</option>
+                <option value="strict">📐 Strict</option>
+                <option value="funny">😄 Funny</option>
+                <option value="socratic">🤔 Socratic</option>
+                <option value="mentor">🎯 Mentor</option>
+              </select>
+              <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;margin-top:9px;">Avatar</label>
+              <select class="inp" onchange="document.getElementById('tutorAv').textContent=this.value;document.getElementById('chatAv').textContent=this.value;">
+                <option value="🧑‍🏫">🧑‍🏫 Professor</option>
+                <option value="👩‍💻">👩‍💻 Tech Expert</option>
+                <option value="🧙">🧙 Wizard</option>
+                <option value="🤖">🤖 Robot AI</option>
+              </select>
+              <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;margin-top:9px;">Language</label>
+              <select class="inp" id="langSel">
+                <option>English</option><option>Hindi</option><option>Marathi</option><option>Tamil</option>
+              </select>
+            </div>
+          </div>
+          <div class="card" style="padding:13px;">
+            <div class="card-title" style="font-size:12px;">🎭 Debate Mode</div>
+            <p style="color:var(--text2);font-size:11px;line-height:1.5;margin-bottom:9px;">AI argues opposite — forces critical thinking!</p>
+            <button class="btn btn-accent" style="font-size:11px;padding:7px 11px;width:100%;" onclick="activateDebate()">Activate</button>
+          </div>
+        </div>
+        <div class="chat-main">
+          <div class="chat-hdr">
+            <div style="font-size:24px;" id="chatAv">🧑‍🏫</div>
+            <div><div style="font-weight:600;font-size:13px;" id="chatNm">Prof. Nova</div><div style="font-size:10px;color:var(--accent3);">● Powered by Google Gemini (FREE)</div></div>
+          </div>
+          <div class="chat-msgs" id="chatMsgs">
+            <div class="msg ai"><div class="mavatar">🧑‍🏫</div><div class="mbubble">Hello! I'm Prof. Nova. I've reviewed your progress — strong in Python, needs work on Digital Electronics. What would you like to learn today? 🎓</div></div>
+            <div class="msg ai"><div class="mavatar">🧑‍🏫</div><div class="mbubble">💡 Tip: Add your FREE Gemini API key using the key icon to enable real AI responses. Get it free from aistudio.google.com/app/apikey</div></div>
+          </div>
+          <div class="chat-inp">
+            <input class="inp" id="chatInput" placeholder="Ask anything..." onkeydown="if(event.key==='Enter')sendMsg()" style="flex:1;">
+            <button class="btn btn-ghost" style="padding:8px 11px;" title="Add Gemini API Key" onclick="promptAPIKey()">🔑</button>
+            <button class="btn btn-accent" onclick="sendMsg()">Send →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIDEO NOTES -->
+    <section id="sec-videonotes" style="display:none;">
+      <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:700;margin-bottom:5px;">🎬 Video → Notes</div>
+      <div style="color:var(--text2);font-size:13px;margin-bottom:22px;">Upload any file. Get AI notes + flashcards instantly.</div>
+      <div class="g2">
+        <div>
+          <div class="card" style="margin-bottom:13px;">
+            <div class="card-title">📁 Upload Content</div>
+            <div class="upload-zone" onclick="document.getElementById('fileInp').click()">
+              <input type="file" id="fileInp" style="display:none" accept="video/*,.pdf,.txt,.docx" onchange="handleFile(this)">
+              <div style="font-size:40px;margin-bottom:10px;">📤</div>
+              <div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:600;margin-bottom:4px;" id="uploadLbl">Drop your file here</div>
+              <div style="color:var(--text2);font-size:11px;">Videos, PDFs, Word Docs</div>
+            </div>
+            <div style="margin-top:12px;">
+              <div class="card-title">🌍 Output Language</div>
+              <div class="lang-chips">
+                <div class="lchip active" onclick="selLang(this)">🇬🇧 English</div>
+                <div class="lchip" onclick="selLang(this)">🇮🇳 Hindi</div>
+                <div class="lchip" onclick="selLang(this)">🇮🇳 Marathi</div>
+                <div class="lchip" onclick="selLang(this)">🇫🇷 French</div>
+                <div class="lchip" onclick="selLang(this)">🇩🇪 German</div>
+                <div class="lchip" onclick="selLang(this)">🇯🇵 Japanese</div>
+              </div>
+            </div>
+            <button class="btn btn-accent" style="width:100%;margin-top:12px;" onclick="generateNotes()">⚡ Generate Notes + Flashcards</button>
+          </div>
+          <div class="card">
+            <div class="card-title">📄 Cheat-Sheet Maker</div>
+            <input class="inp" id="cheatTopic" placeholder="Topic: e.g. Digital Electronics..." style="margin-bottom:9px;">
+            <button class="btn btn-accent" style="width:100%;" onclick="makeCheatSheet()">⚡ Make Cheat Sheet</button>
+          </div>
+        </div>
+        <div>
+          <div id="notesEmpty" class="empty-state card"><div style="font-size:40px;margin-bottom:10px;">📝</div><p style="font-size:13px;font-weight:600;margin-bottom:5px;">Notes will appear here</p><p style="font-size:11px;">Upload a file and click Generate</p></div>
+          <div class="card" id="notesCard" style="display:none;">
+            <div class="card-title">📋 Generated Notes</div>
+            <div class="notes-res"><pre id="notesOut"></pre></div>
+            <div style="display:flex;gap:7px;margin-top:11px;flex-wrap:wrap;">
+              <button class="btn btn-accent" onclick="showToast('💾 Notes saved!')">💾 Save</button>
+              <button class="btn btn-ghost" onclick="showToast('🖨️ Printing...')">🖨️ Print</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="flashcardsSection" style="display:none;margin-top:16px;">
+        <div class="card">
+          <div class="card-title">🃏 Auto Flashcards (click to flip!)</div>
+          <div class="fc-grid" id="fcGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DOUBT SCANNER -->
+    <section id="sec-doubt" style="display:none;">
+      <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:700;margin-bottom:5px;">🔍 Doubt Scanner</div>
+      <div style="color:var(--text2);font-size:13px;margin-bottom:22px;">Type your doubt. Get real AI step-by-step solution.</div>
+      <div class="scanner-wrap">
+        <div>
+          <div class="scanner-area" onclick="showToast('📸 Camera opened!')">
+            <div style="font-size:48px;margin-bottom:12px;">📸</div>
+            <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:6px;">Scan Your Doubt</div>
+            <p style="color:var(--text2);font-size:12px;">Take a photo of your handwritten question.</p>
+            <button class="btn btn-accent" style="margin-top:14px;" onclick="event.stopPropagation();showToast('📸 Camera activated!')">📷 Open Camera</button>
+          </div>
+          <div style="text-align:center;color:var(--text3);font-size:11px;margin:9px 0;">— or type your doubt —</div>
+          <textarea class="inp" id="doubtText" placeholder="e.g. How does Op-Amp work as an inverting amplifier?"></textarea>
+          <button class="btn btn-accent" style="width:100%;margin-top:8px;" onclick="solveDoubt()">⚡ Get AI Solution</button>
+          <div class="card" style="margin-top:12px;padding:12px;">
+            <div class="card-title" style="font-size:12px;">🌍 Language</div>
+            <div class="lang-chips">
+              <div class="lchip active" onclick="selLang(this)">🇬🇧 English</div>
+              <div class="lchip" onclick="selLang(this)">🇮🇳 Hindi</div>
+              <div class="lchip" onclick="selLang(this)">🇮🇳 Marathi</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div id="doubtEmpty" class="empty-state card"><div style="font-size:40px;margin-bottom:9px;">🎯</div><p style="font-size:13px;font-weight:600;margin-bottom:5px;">AI solution appears here</p></div>
+          <div id="solutionPanel" style="display:none;">
+            <div class="vid-sol">
+              <div class="vid-ph"><div class="play-btn" onclick="showToast('▶️ Playing explanation...')">▶</div></div>
+              <div class="sol-steps" id="solSteps"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COURSES -->
+    <section id="sec-courses" style="display:none;">
+      <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:700;margin-bottom:5px;">🌍 Global Courses</div>
+      <div style="color:var(--text2);font-size:13px;margin-bottom:22px;">AI recommends platforms based on your goal.</div>
+      <div style="background:linear-gradient(135deg,rgba(6,214,160,.1),rgba(79,142,255,.1));border:1px solid rgba(6,214,160,.2);border-radius:12px;padding:13px 16px;margin-bottom:16px;display:flex;align-items:center;gap:11px;"><div style="font-size:24px;">🤖</div><div><div style="font-weight:600;font-size:13px;margin-bottom:2px;">AI Recommendation</div><div style="color:var(--text2);font-size:12px;">For your DRDO goal: <strong style="color:var(--accent3)">NPTEL Digital Circuits</strong> + <strong style="color:var(--accent3)">MIT 6.004</strong></div></div></div>
+      <div class="plat-grid">
+        <div class="plat-card ai-rec"><div style="position:absolute;top:9px;right:9px;"><span class="badge badge-green">🤖 AI Pick</span></div><div style="font-size:28px;margin-bottom:7px;">🎓</div><div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:3px;">NPTEL</div><div style="color:var(--text2);font-size:11px;margin-bottom:9px;">IIT-certified courses. Free government certificates.</div><button class="btn btn-green" style="width:100%;font-size:11px;" onclick="showToast('🎓 Opening NPTEL...')">Open →</button></div>
+        <div class="plat-card ai-rec"><div style="position:absolute;top:9px;right:9px;"><span class="badge badge-green">🤖 AI Pick</span></div><div style="font-size:28px;margin-bottom:7px;">🏛️</div><div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:3px;">MIT OCW</div><div style="color:var(--text2);font-size:11px;margin-bottom:9px;">Free MIT lectures. World-class at zero cost.</div><button class="btn btn-green" style="width:100%;font-size:11px;" onclick="showToast('🏛️ Opening MIT OCW...')">Open →</button></div>
+        <div class="plat-card"><div style="font-size:28px;margin-bottom:7px;">📘</div><div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:3px;">Coursera</div><div style="color:var(--text2);font-size:11px;margin-bottom:9px;">Stanford, Google, IBM courses.</div><button class="btn btn-ghost" style="width:100%;font-size:11px;" onclick="showToast('📘 Opening Coursera...')">Open →</button></div>
+        <div class="plat-card"><div style="font-size:28px;margin-bottom:7px;">🧮</div><div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:3px;">Khan Academy</div><div style="color:var(--text2);font-size:11px;margin-bottom:9px;">Free foundation-level education.</div><button class="btn btn-ghost" style="width:100%;font-size:11px;" onclick="showToast('🧮 Opening Khan...')">Open →</button></div>
+        <div class="plat-card"><div style="font-size:28px;margin-bottom:7px;">🇮🇳</div><div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:3px;">Unacademy</div><div style="color:var(--text2);font-size:11px;margin-bottom:9px;">GATE, UPSC, JEE. Live classes.</div><button class="btn btn-ghost" style="width:100%;font-size:11px;" onclick="showToast('🇮🇳 Opening...')">Open →</button></div>
+        <div class="plat-card"><div style="font-size:28px;margin-bottom:7px;">▶️</div><div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:3px;">YouTube</div><div style="color:var(--text2);font-size:11px;margin-bottom:9px;">AI-curated playlists. 100% free.</div><button class="btn btn-ghost" style="width:100%;font-size:11px;" onclick="showToast('▶️ Fetching playlists...')">Open →</button></div>
+      </div>
+    </section>
+
+    <!-- PROGRESS -->
+    <section id="sec-progress" style="display:none;">
+      <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:700;margin-bottom:5px;">📈 Progress & Roadmap</div>
+      <div style="color:var(--text2);font-size:13px;margin-bottom:22px;">Track subjects, get AI suggestions, see DRDO gap.</div>
+      <div class="g2" style="margin-bottom:20px;">
+        <div class="card">
+          <div class="card-title">📊 Subject Performance</div>
+          <div class="subj-item"><div class="subj-hdr"><span style="font-weight:600;font-size:13px;">Digital Electronics</span><span class="badge badge-blue">72%</span></div><div class="prog-bar"><div class="prog-fill blue" style="width:72%"></div></div></div>
+          <div class="subj-item"><div class="subj-hdr"><span style="font-weight:600;font-size:13px;">Python Programming</span><span class="badge badge-green">89%</span></div><div class="prog-bar"><div class="prog-fill green" style="width:89%"></div></div></div>
+          <div class="subj-item"><div class="subj-hdr"><span style="font-weight:600;font-size:13px;">Control Systems</span><span class="badge badge-gold">65%</span></div><div class="prog-bar"><div class="prog-fill gold" style="width:65%"></div></div></div>
+          <div class="subj-item"><div class="subj-hdr"><span style="font-weight:600;font-size:13px;">Mathematics</span><span class="badge badge-green">91%</span></div><div class="prog-bar"><div class="prog-fill green" style="width:91%"></div></div></div>
+          <div class="subj-item"><div class="subj-hdr"><span style="font-weight:600;font-size:13px;">Digital Literacy</span><span class="badge badge-pink">70%</span></div><div class="prog-bar"><div class="prog-fill pink" style="width:70%"></div></div></div>
+        </div>
+        <div>
+          <div class="sug-card">
+            <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--accent4);">🤖 AI Suggestions</div>
+            <ul class="sug-list">
+              <li>Digital Literacy needs +20% for DRDO. Study 45 min/day.</li>
+              <li>Python is strong — start AI/ML module next.</li>
+              <li>Control Systems: revisit Transfer Functions first.</li>
+              <li>You study best 7-10 PM. Schedule tough topics then.</li>
+            </ul>
+          </div>
+          <div class="career-card">
+            <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--gold);">🚀 Career Gap — DRDO 2028</div>
+            <div class="cgap"><span class="cgap-lbl">Digital Literacy</span><div class="cgap-bar"><div class="cgap-fill" style="width:70%"></div></div><span class="cgap-pct">70%</span></div>
+            <div class="cgap"><span class="cgap-lbl">Electronics</span><div class="cgap-bar"><div class="cgap-fill" style="width:72%"></div></div><span class="cgap-pct">72%</span></div>
+            <div class="cgap"><span class="cgap-lbl">Programming</span><div class="cgap-bar"><div class="cgap-fill" style="width:89%"></div></div><span class="cgap-pct">89%</span></div>
+            <div class="cgap"><span class="cgap-lbl">Control Systems</span><div class="cgap-bar"><div class="cgap-fill" style="width:65%"></div></div><span class="cgap-pct">65%</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">🗺️ Roadmap — B.Tech to DRDO</div>
+        <div class="rm-timeline" style="margin-top:13px;">
+          <div class="rm-item done"><div style="font-weight:600;font-size:13px;margin-bottom:3px;">✅ Phase 1: Foundation</div><div style="color:var(--text2);font-size:11px;">Maths, Physics, Programming — Done</div></div>
+          <div class="rm-item done"><div style="font-weight:600;font-size:13px;margin-bottom:3px;">✅ Phase 2: Core Electronics</div><div style="color:var(--text2);font-size:11px;">Analog, Circuits, Ohm's Law — Complete</div></div>
+          <div class="rm-item"><div style="font-weight:600;font-size:13px;margin-bottom:3px;">🔄 Phase 3: Digital Systems (Now)</div><div style="color:var(--text2);font-size:11px;">Digital Electronics, Control, Op-Amps — 72%</div></div>
+          <div class="rm-item locked"><div style="font-weight:600;font-size:13px;margin-bottom:3px;">🔒 Phase 4: Advanced Computing</div><div style="color:var(--text2);font-size:11px;">AI/ML, Networks, Embedded Systems</div></div>
+          <div class="rm-item locked"><div style="font-weight:600;font-size:13px;margin-bottom:3px;">🏆 Goal: DRDO Scientist 2028</div><div style="color:var(--text2);font-size:11px;">Target: March 2028 · Required: 90%+</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="sec-features" style="display:none;">
+      <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:700;margin-bottom:5px;">✨ All Features</div>
+      <div style="color:var(--text2);font-size:13px;margin-bottom:22px;">Complete EduNova AI platform capabilities.</div>
+      <div class="ftable-wrap">
+        <table class="ftable">
+          <thead><tr><th>Feature</th><th>Student Need</th><th>AI Action</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>⚡ <strong>Micro-Summaries</strong></td><td>"5 mins before class"</td><td>60-sec audio summary</td><td><span class="badge badge-green">Live</span></td></tr>
+            <tr><td>👥 <strong>Peer Matching</strong></td><td>"Study alone"</td><td>15-min Live Challenge</td><td><span class="badge badge-green">Live</span></td></tr>
+            <tr><td>🕰️ <strong>Time Machine</strong></td><td>"Topic confusing"</td><td>2-min prerequisite refresh</td><td><span class="badge badge-green">Live</span></td></tr>
+            <tr><td>🌌 <strong>Skill Tree</strong></td><td>"What next?"</td><td>RPG learning path with XP</td><td><span class="badge badge-green">Live</span></td></tr>
+            <tr><td>🎭 <strong>Debate Mode</strong></td><td>"Think deeper"</td><td>AI argues opposite view</td><td><span class="badge badge-green">Live</span></td></tr>
+            <tr><td>🃏 <strong>Flashcard SRS</strong></td><td>"I forget things"</td><td>Spaced repetition cards</td><td><span class="badge badge-green">Live</span></td></tr>
+            <tr><td>🚀 <strong>DRDO Gap</strong></td><td>"Get into DRDO"</td><td>Score vs PSU syllabus</td><td><span class="badge badge-green">Live</span></td></tr>
+            <tr><td>🧘 <strong>Health Break</strong></td><td>"3+ hours study"</td><td>Force-lock + 15-min timer</td><td><span class="badge badge-green">Live</span></td></tr>
+            <tr><td>🤖 <strong>AI Tutor</strong></td><td>"Personal tutor"</td><td>Custom avatar, personality, language</td><td><span class="badge badge-green">Live</span></td></tr>
+            <tr><td>🌍 <strong>Global Courses</strong></td><td>"Best lectures"</td><td>NPTEL, MIT, Coursera in one place</td><td><span class="badge badge-green">Live</span></td></tr>
+            <tr><td>🎬 <strong>Video → Notes</strong></td><td>"Lecture video"</td><td>Notes in 10+ languages</td><td><span class="badge badge-green">Live</span></td></tr>
+            <tr><td>📸 <strong>Doubt Scanner</strong></td><td>"Handwritten doubt"</td><td>AI video + step solution</td><td><span class="badge badge-green">Live</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- MENTAL HEALTH MODAL -->
+<div class="modal-ov" id="healthModal">
+  <div class="modal-box">
+    <div style="font-size:60px;margin-bottom:12px;">🧘</div>
+    <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;margin-bottom:9px;">Time for a Break!</div>
+    <div style="color:var(--text2);font-size:13px;line-height:1.7;margin-bottom:16px;">You've been studying for 3 hours! Rest your brain. 💙</div>
+    <div class="modal-timer" id="breakTimer">15:00</div>
+    <button class="btn-primary" onclick="startBreakTimer()">▶ Start 15-min Break</button>
+    <button class="btn btn-ghost" style="width:100%;margin-top:9px;justify-content:center;" onclick="dismissHealth()">I'll take a break ✓</button>
+  </div>
+</div>
+
+<!-- SUMMARY MODAL -->
+<div class="modal-ov" id="summaryModal">
+  <div class="modal-box">
+    <div style="font-size:40px;margin-bottom:10px;">🎧</div>
+    <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;margin-bottom:12px;" id="summaryTitle">Summary</div>
+    <div style="color:var(--text2);font-size:13px;line-height:1.8;text-align:left;background:var(--bg2);border-radius:10px;padding:14px;margin-bottom:16px;max-height:300px;overflow-y:auto;" id="summaryText">Loading...</div>
+    <button class="btn-primary" onclick="document.getElementById('summaryModal').classList.remove('show')">Close</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span id="toastText" style="font-size:13px;color:var(--text);"></span>
+</div>
+
+<script>
+// ════════════════════════════════════════════════
+//  CONFIGURATION — Edit these lines only
+// ════════════════════════════════════════════════
+const BACKEND_URL = "http://localhost:4000/api"; // Change to Render URL when deployed
+let GEMINI_KEY = localStorage.getItem('gkey') || '';
+
+// ════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════
+let currentUser = null;
+let chatHistory = [];
+let userXP = 0;
+let sessionSecs = 0;
+let breakInterval = null;
+
+// ════════════════════════════════════════════════
+//  TAB SWITCHING — LOGIN PAGE
+// ════════════════════════════════════════════════
+function switchTab(tab) {
+  // Update tab buttons
+  document.getElementById('tab-signin').classList.toggle('active', tab === 'signin');
+  document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+  // Show correct form
+  document.getElementById('form-signin').classList.toggle('active', tab === 'signin');
+  document.getElementById('form-register').classList.toggle('active', tab === 'register');
+}
+
+// ════════════════════════════════════════════════
+//  STATUS MESSAGES
+// ════════════════════════════════════════════════
+function showStatus(id, msg, type) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.className = 'status-msg ' + type;
+  el.style.display = 'block';
+}
+function hideStatus(id) {
+  document.getElementById(id).style.display = 'none';
+}
+
+// ════════════════════════════════════════════════
+//  BACKEND API CALL
+// ════════════════════════════════════════════════
+async function callBackend(endpoint, method, body) {
+  const headers = { 'Content-Type': 'application/json' };
+  const token = localStorage.getItem('edunova_token');
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  try {
+    const res = await fetch(BACKEND_URL + endpoint, {
+      method: method || 'GET',
+      headers,
+      body: body ? JSON.stringify(body) : undefined
+    });
+    return await res.json();
+  } catch (err) {
+    return { success: false, message: 'Cannot connect to backend. Make sure it is running.' };
+  }
+}
+
+// ════════════════════════════════════════════════
+//  GEMINI AI CALL (direct from frontend)
+// ════════════════════════════════════════════════
+async function callGemini(prompt) {
+  if (!GEMINI_KEY) {
+    return "⚠️ No Gemini API key found. Click the 🔑 button and paste your free key from aistudio.google.com/app/apikey";
+  }
+  try {
+    const res = await fetch(
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=' + GEMINI_KEY,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { maxOutputTokens: 600, temperature: 0.7 }
+        })
+      }
+    );
+    const data = await res.json();
+    if (data.error) return '⚠️ Gemini Error: ' + data.error.message;
+    return data.candidates?.[0]?.content?.parts?.[0]?.text || 'No response from AI.';
+  } catch (err) {
+    return '⚠️ Network error: ' + err.message;
+  }
+}
+
+function promptAPIKey() {
+  const key = prompt('Paste your FREE Gemini API key here:\n(Get it from aistudio.google.com/app/apikey)');
+  if (key && key.startsWith('AIza')) {
+    GEMINI_KEY = key;
+    localStorage.setItem('gkey', key);
+    showToast('✅ Gemini API key saved! Real AI is now active.');
+  } else if (key) {
+    showToast('❌ Invalid key. Should start with AIza...');
+  }
+}
+
+// ════════════════════════════════════════════════
+//  SIGN IN
+// ════════════════════════════════════════════════
+async function handleSignIn() {
+  const email = document.getElementById('si-email').value.trim();
+  const pass  = document.getElementById('si-pass').value.trim();
+
+  if (!email || !pass) {
+    showStatus('si-status', '❗ Please enter email and password', 'error');
+    return;
+  }
+
+  showStatus('si-status', '🔄 Signing in...', 'loading');
+
+  // Try backend first
+  const result = await callBackend('/auth/login', 'POST', { email, password: pass });
+
+  if (result.success) {
+    localStorage.setItem('edunova_token', result.token);
+    localStorage.setItem('edunova_user', JSON.stringify(result.user));
+    currentUser = result.user;
+    hideStatus('si-status');
+    enterApp(result.user);
+  } else {
+    // Fallback to local storage (works without backend)
+    const localUsers = JSON.parse(localStorage.getItem('local_users') || '{}');
+    const localUser  = localUsers[email];
+    if (localUser && localUser.password === pass) {
+      currentUser = localUser;
+      enterApp(localUser);
+    } else {
+      showStatus('si-status', '❌ ' + (result.message || 'Wrong email or password'), 'error');
+    }
+  }
+}
+
+// ════════════════════════════════════════════════
+//  REGISTER
+// ════════════════════════════════════════════════
+async function handleRegister() {
+  const name   = document.getElementById('r-name').value.trim();
+  const email  = document.getElementById('r-email').value.trim();
+  const pass   = document.getElementById('r-pass').value.trim();
+  const stream = document.getElementById('r-stream').value;
+
+  if (!name || !email || !pass) {
+    showStatus('r-status', '❗ Please fill all fields', 'error');
+    return;
+  }
+  if (pass.length < 6) {
+    showStatus('r-status', '❗ Password must be at least 6 characters', 'error');
+    return;
+  }
+
+  showStatus('r-status', '🔄 Creating your account...', 'loading');
+
+  // Try backend first
+  const result = await callBackend('/auth/register', 'POST', { name, email, password: pass, stream });
+
+  if (result.success) {
+    localStorage.setItem('edunova_token', result.token);
+    localStorage.setItem('edunova_user', JSON.stringify(result.user));
+    currentUser = result.user;
+    hideStatus('r-status');
+    enterApp(result.user);
+  } else {
+    // Fallback: save locally (works even without backend!)
+    const localUsers = JSON.parse(localStorage.getItem('local_users') || '{}');
+    if (localUsers[email]) {
+      showStatus('r-status', '❌ Email already registered. Please sign in.', 'error');
+      return;
+    }
+    const newUser = { name, email, password: pass, stream, xp: 0, level: 1, streak: 1 };
+    localUsers[email] = newUser;
+    localStorage.setItem('local_users', JSON.stringify(localUsers));
+    currentUser = newUser;
+    hideStatus('r-status');
+    showToast('✅ Account created (local mode)!');
+    enterApp(newUser);
+  }
+}
+
+// ════════════════════════════════════════════════
+//  ENTER APP AFTER LOGIN
+// ════════════════════════════════════════════════
+function enterApp(user) {
+  document.getElementById('loginPage').style.display  = 'none';
+  document.getElementById('appPage').classList.add('active');
+  document.getElementById('appPage').style.display   = 'flex';
+
+  userXP = user.xp || 0;
+  updateXPUI();
+
+  const h   = new Date().getHours();
+  const tod = h < 12 ? 'Morning' : h < 17 ? 'Afternoon' : 'Evening';
+  document.getElementById('heroGreeting').textContent = 'Good ' + tod + ', ' + user.name + '! 🌟';
+  document.getElementById('streakTxt').textContent    = (user.streak || 1) + '-day streak';
+  document.getElementById('streakNum').textContent    = (user.streak || 1) + '🔥';
+
+  showToast('👋 Welcome, ' + user.name + '! Let\'s learn! 🚀');
+  startSessionTimer();
+}
+
+// ════════════════════════════════════════════════
+//  LOGOUT
+// ════════════════════════════════════════════════
+function handleLogout() {
+  if (!confirm('Sign out of EduNova?')) return;
+  localStorage.removeItem('edunova_token');
+  localStorage.removeItem('edunova_user');
+  currentUser = null;
+  chatHistory = [];
+  document.getElementById('appPage').classList.remove('active');
+  document.getElementById('appPage').style.display   = 'none';
+  document.getElementById('loginPage').style.display = 'flex';
+  showToast('👋 Signed out. See you soon!');
+}
+
+// ════════════════════════════════════════════════
+//  NAV
+// ════════════════════════════════════════════════
+function showSec(sec) {
+  document.querySelectorAll('main > section').forEach(s => s.style.display = 'none');
+  document.getElementById('sec-' + sec).style.display = 'block';
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const idx = ['dashboard','tutor','videonotes','doubt','courses','progress','features'].indexOf(sec);
+  if (idx >= 0) document.querySelectorAll('.nav-btn')[idx].classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ════════════════════════════════════════════════
+//  XP SYSTEM
+// ════════════════════════════════════════════════
+function addXP(amt) {
+  userXP += amt;
+  if (currentUser) {
+    currentUser.xp = userXP;
+    const stored = JSON.parse(localStorage.getItem('local_users') || '{}');
+    if (stored[currentUser.email]) { stored[currentUser.email].xp = userXP; localStorage.setItem('local_users', JSON.stringify(stored)); }
+  }
+  updateXPUI();
+  showToast('+' + amt + ' XP earned! ⚡');
+}
+
+function updateXPUI() {
+  const level = Math.floor(userXP / 500) + 1;
+  const pct   = ((userXP % 500) / 500) * 100;
+  document.getElementById('xpBadge').textContent   = '⚡ ' + userXP + ' XP';
+  document.getElementById('xpNum').textContent     = userXP;
+  document.getElementById('xpDisplay').textContent = userXP;
+  document.getElementById('levelNum').textContent  = level;
+  document.getElementById('xpBar').style.width     = pct + '%';
+}
+
+// ════════════════════════════════════════════════
+//  SESSION TIMER
+// ════════════════════════════════════════════════
+function startSessionTimer() {
+  setInterval(() => {
+    sessionSecs++;
+    const pct = Math.min((sessionSecs / 10800) * 100, 100);
+    const bar = document.getElementById('sessionBar');
+    if (bar) bar.style.width = pct + '%';
+    if (sessionSecs === 45) document.getElementById('healthModal').classList.add('show');
+  }, 1000);
+}
+function dismissHealth() {
+  document.getElementById('healthModal').classList.remove('show');
+  clearInterval(breakInterval);
+  sessionSecs = 0;
+  showToast('✅ Enjoy your break! 💙');
+}
+let breakCD = 900;
+function startBreakTimer() {
+  clearInterval(breakInterval);
+  breakCD = 900;
+  breakInterval = setInterval(() => {
+    breakCD--;
+    const m = String(Math.floor(breakCD/60)).padStart(2,'0');
+    const s = String(breakCD%60).padStart(2,'0');
+    document.getElementById('breakTimer').textContent = m + ':' + s;
+    if (breakCD <= 0) { clearInterval(breakInterval); document.getElementById('healthModal').classList.remove('show'); sessionSecs = 0; showToast("🎉 Break done! Let's go!"); }
+  }, 1000);
+}
+
+// ════════════════════════════════════════════════
+//  TOAST
+// ════════════════════════════════════════════════
+let toastTO;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastText').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTO);
+  toastTO = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ════════════════════════════════════════════════
+//  AI TUTOR CHAT
+// ════════════════════════════════════════════════
+const tutors = {
+  friendly:{ name:'Prof. Nova', av:'🧑‍🏫', prompt:'You are warm and encouraging. Use emojis. Celebrate wins.' },
+  strict:  { name:'Dr. Sharma', av:'📐',    prompt:'You are precise and strict. Give exact answers only.' },
+  funny:   { name:'Bro Einstein',av:'😄',   prompt:'You are funny and casual. Use jokes to explain things.' },
+  socratic:{ name:'Prof. Socrates',av:'🤔', prompt:'You are Socratic. NEVER give answers directly. Ask what the student thinks first.' },
+  mentor:  { name:'Mentor Ravi',av:'🎯',    prompt:'You are a career mentor focused on DRDO/ISRO. Connect topics to career goals.' }
+};
+
+function changeTutor(val) {
+  const t = tutors[val];
+  document.getElementById('tutorAv').textContent = t.av;
+  document.getElementById('tutorNm').textContent = t.name;
+  document.getElementById('chatAv').textContent  = t.av;
+  document.getElementById('chatNm').textContent  = t.name;
+  chatHistory = [];
+}
+
+async function sendMsg() {
+  const inp  = document.getElementById('chatInput');
+  const text = inp.value.trim();
+  if (!text) return;
+
+  const msgs = document.getElementById('chatMsgs');
+  const uMsg = document.createElement('div');
+  uMsg.className = 'msg user';
+  uMsg.innerHTML = '<div class="mavatar">👤</div><div class="mbubble">' + text + '</div>';
+  msgs.appendChild(uMsg);
+  inp.value = '';
+  msgs.scrollTop = msgs.scrollHeight;
+
+  const av      = document.getElementById('chatAv').textContent;
+  const pVal    = document.getElementById('personalitySel').value;
+  const lang    = document.getElementById('langSel').value;
+  const tData   = tutors[pVal] || tutors.friendly;
+
+  const typing = document.createElement('div');
+  typing.class
