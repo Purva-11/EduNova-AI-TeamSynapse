@@ -14,6 +14,8 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 .demo-notice{margin:0 0 12px;padding:11px 12px;border:1px solid rgba(251,191,36,.35);border-radius:9px;background:rgba(251,191,36,.08);color:var(--gold);font-size:12px;line-height:1.5;text-align:center;}
 .demo-preview-btn{margin:0;}
 .login-divider{text-align:center;color:var(--text3);font-size:11px;margin:17px 0;}
+.mockup-notice{display:flex;align-items:center;gap:10px;padding:11px 13px;margin-bottom:16px;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.2);border-radius:10px;color:var(--text2);font-size:12px;line-height:1.5;}
+.section-heading{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:5px;}
 .login-tabs{display:flex;background:var(--bg2);border-radius:10px;padding:4px;margin-bottom:24px;gap:4px;}
 .ltab{flex:1;padding:10px;text-align:center;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px;color:var(--text2);transition:.3s;border:none;background:none;font-family:'DM Sans',sans-serif;}
 .ltab.active{background:var(--accent);color:white;}

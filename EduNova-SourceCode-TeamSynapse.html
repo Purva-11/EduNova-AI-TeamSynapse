@@ -77,10 +77,10 @@
     <nav class="nav-links">
       <button class="nav-btn active" onclick="showSec('dashboard')">🏠 Dashboard</button>
       <button class="nav-btn" onclick="showSec('tutor')">🤖 AI Tutor</button>
-      <button class="nav-btn" onclick="showSec('videonotes')">🎬 Video Notes</button>
-      <button class="nav-btn" onclick="showSec('doubt')">🔍 Doubt Scanner</button>
-      <button class="nav-btn" onclick="showSec('courses')">🌍 Courses</button>
-      <button class="nav-btn" onclick="showSec('progress')">📈 Progress</button>
+      <button class="nav-btn" onclick="showSec('videonotes')">🎬 Video Notes · Coming soon</button>
+      <button class="nav-btn" onclick="showSec('doubt')">🔍 Doubt Scanner · Coming soon</button>
+      <button class="nav-btn" onclick="showSec('courses')">🌍 Courses · Coming soon</button>
+      <button class="nav-btn" onclick="showSec('progress')">📈 Progress · Coming soon</button>
       <button class="nav-btn" onclick="showSec('features')">✨ Features</button>
     </nav>
     <div class="topbar-right">
@@ -94,6 +94,7 @@
 
     <!-- DASHBOARD -->
     <section id="sec-dashboard">
+      <div class="mockup-notice"><span class="badge badge-gold">Coming soon</span><span>Dashboard stats, recommendations, and study-group details are sample data.</span></div>
       <div class="hero-banner">
         <div class="hero-text">
           <h2 id="heroGreeting">Good Morning! 🌟</h2>
@@ -190,7 +191,7 @@
             </div>
           </div>
           <div class="card" style="padding:13px;">
-            <div class="card-title" style="font-size:12px;">🎭 Debate Mode</div>
+            <div class="card-title" style="font-size:12px;">🎭 Debate Mode <span class="badge badge-gold">Coming soon</span></div>
             <p style="color:var(--text2);font-size:11px;line-height:1.5;margin-bottom:9px;">AI argues opposite — forces critical thinking!</p>
             <button class="btn btn-accent" style="font-size:11px;padding:7px 11px;width:100%;" onclick="activateDebate()">Activate</button>
           </div>
@@ -215,8 +216,8 @@
 
     <!-- VIDEO NOTES -->
     <section id="sec-videonotes" style="display:none;">
-      <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:700;margin-bottom:5px;">🎬 Video → Notes</div>
-      <div style="color:var(--text2);font-size:13px;margin-bottom:22px;">Upload any file. Get AI notes + flashcards instantly.</div>
+      <div class="section-heading"><div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:700;">🎬 Video → Notes</div><span class="badge badge-gold">Coming soon</span></div>
+      <div style="color:var(--text2);font-size:13px;margin-bottom:22px;">Uploads, note generation, and flashcards are not available in this preview.</div>
       <div class="g2">
         <div>
           <div class="card" style="margin-bottom:13px;">
@@ -268,8 +269,8 @@
 
     <!-- DOUBT SCANNER -->
     <section id="sec-doubt" style="display:none;">
-      <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:700;margin-bottom:5px;">🔍 Doubt Scanner</div>
-      <div style="color:var(--text2);font-size:13px;margin-bottom:22px;">Type your doubt. Get real AI step-by-step solution.</div>
+      <div class="section-heading"><div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:700;">🔍 Doubt Scanner</div><span class="badge badge-gold">Coming soon</span></div>
+      <div style="color:var(--text2);font-size:13px;margin-bottom:22px;">Camera capture and AI solutions are not available in this preview.</div>
       <div class="scanner-wrap">
         <div>
           <div class="scanner-area" onclick="showToast('📸 Camera opened!')">
@@ -304,8 +305,8 @@
 
     <!-- COURSES -->
     <section id="sec-courses" style="display:none;">
-      <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:700;margin-bottom:5px;">🌍 Global Courses</div>
-      <div style="color:var(--text2);font-size:13px;margin-bottom:22px;">AI recommends platforms based on your goal.</div>
+      <div class="section-heading"><div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:700;">🌍 Global Courses</div><span class="badge badge-gold">Coming soon</span></div>
+      <div style="color:var(--text2);font-size:13px;margin-bottom:22px;">Course recommendations and links below are sample content only.</div>
       <div style="background:linear-gradient(135deg,rgba(6,214,160,.1),rgba(79,142,255,.1));border:1px solid rgba(6,214,160,.2);border-radius:12px;padding:13px 16px;margin-bottom:16px;display:flex;align-items:center;gap:11px;"><div style="font-size:24px;">🤖</div><div><div style="font-weight:600;font-size:13px;margin-bottom:2px;">AI Recommendation</div><div style="color:var(--text2);font-size:12px;">For your DRDO goal: <strong style="color:var(--accent3)">NPTEL Digital Circuits</strong> + <strong style="color:var(--accent3)">MIT 6.004</strong></div></div></div>
       <div class="plat-grid">
         <div class="plat-card ai-rec"><div style="position:absolute;top:9px;right:9px;"><span class="badge badge-green">🤖 AI Pick</span></div><div style="font-size:28px;margin-bottom:7px;">🎓</div><div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:3px;">NPTEL</div><div style="color:var(--text2);font-size:11px;margin-bottom:9px;">IIT-certified courses. Free government certificates.</div><button class="btn btn-green" style="width:100%;font-size:11px;" onclick="showToast('🎓 Opening NPTEL...')">Open →</button></div>
@@ -319,8 +320,8 @@
 
     <!-- PROGRESS -->
     <section id="sec-progress" style="display:none;">
-      <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:700;margin-bottom:5px;">📈 Progress & Roadmap</div>
-      <div style="color:var(--text2);font-size:13px;margin-bottom:22px;">Track subjects, get AI suggestions, see DRDO gap.</div>
+      <div class="section-heading"><div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:700;">📈 Progress & Roadmap</div><span class="badge badge-gold">Coming soon</span></div>
+      <div style="color:var(--text2);font-size:13px;margin-bottom:22px;">Progress, recommendations, and roadmap below use sample data.</div>
       <div class="g2" style="margin-bottom:20px;">
         <div class="card">
           <div class="card-title">📊 Subject Performance</div>
@@ -364,23 +365,23 @@
     <!-- FEATURES -->
     <section id="sec-features" style="display:none;">
       <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:700;margin-bottom:5px;">✨ All Features</div>
-      <div style="color:var(--text2);font-size:13px;margin-bottom:22px;">Complete EduNova AI platform capabilities.</div>
+      <div style="color:var(--text2);font-size:13px;margin-bottom:22px;">Current availability is listed below; most entries are mockups.</div>
       <div class="ftable-wrap">
         <table class="ftable">
           <thead><tr><th>Feature</th><th>Student Need</th><th>AI Action</th><th>Status</th></tr></thead>
           <tbody>
-            <tr><td>⚡ <strong>Micro-Summaries</strong></td><td>"5 mins before class"</td><td>60-sec audio summary</td><td><span class="badge badge-green">Live</span></td></tr>
-            <tr><td>👥 <strong>Peer Matching</strong></td><td>"Study alone"</td><td>15-min Live Challenge</td><td><span class="badge badge-green">Live</span></td></tr>
-            <tr><td>🕰️ <strong>Time Machine</strong></td><td>"Topic confusing"</td><td>2-min prerequisite refresh</td><td><span class="badge badge-green">Live</span></td></tr>
-            <tr><td>🌌 <strong>Skill Tree</strong></td><td>"What next?"</td><td>RPG learning path with XP</td><td><span class="badge badge-green">Live</span></td></tr>
-            <tr><td>🎭 <strong>Debate Mode</strong></td><td>"Think deeper"</td><td>AI argues opposite view</td><td><span class="badge badge-green">Live</span></td></tr>
-            <tr><td>🃏 <strong>Flashcard SRS</strong></td><td>"I forget things"</td><td>Spaced repetition cards</td><td><span class="badge badge-green">Live</span></td></tr>
-            <tr><td>🚀 <strong>DRDO Gap</strong></td><td>"Get into DRDO"</td><td>Score vs PSU syllabus</td><td><span class="badge badge-green">Live</span></td></tr>
-            <tr><td>🧘 <strong>Health Break</strong></td><td>"3+ hours study"</td><td>Force-lock + 15-min timer</td><td><span class="badge badge-green">Live</span></td></tr>
-            <tr><td>🤖 <strong>AI Tutor</strong></td><td>"Personal tutor"</td><td>Custom avatar, personality, language</td><td><span class="badge badge-green">Live</span></td></tr>
-            <tr><td>🌍 <strong>Global Courses</strong></td><td>"Best lectures"</td><td>NPTEL, MIT, Coursera in one place</td><td><span class="badge badge-green">Live</span></td></tr>
-            <tr><td>🎬 <strong>Video → Notes</strong></td><td>"Lecture video"</td><td>Notes in 10+ languages</td><td><span class="badge badge-green">Live</span></td></tr>
-            <tr><td>📸 <strong>Doubt Scanner</strong></td><td>"Handwritten doubt"</td><td>AI video + step solution</td><td><span class="badge badge-green">Live</span></td></tr>
+            <tr><td>⚡ <strong>Micro-Summaries</strong></td><td>"5 mins before class"</td><td>60-sec audio summary</td><td><span class="badge badge-gold">Coming soon</span></td></tr>
+            <tr><td>👥 <strong>Peer Matching</strong></td><td>"Study alone"</td><td>15-min Live Challenge</td><td><span class="badge badge-gold">Coming soon</span></td></tr>
+            <tr><td>🕰️ <strong>Time Machine</strong></td><td>"Topic confusing"</td><td>2-min prerequisite refresh</td><td><span class="badge badge-gold">Coming soon</span></td></tr>
+            <tr><td>🌌 <strong>Skill Tree</strong></td><td>"What next?"</td><td>RPG learning path with XP</td><td><span class="badge badge-gold">Coming soon</span></td></tr>
+            <tr><td>🎭 <strong>Debate Mode</strong></td><td>"Think deeper"</td><td>AI argues opposite view</td><td><span class="badge badge-gold">Coming soon</span></td></tr>
+            <tr><td>🃏 <strong>Flashcard SRS</strong></td><td>"I forget things"</td><td>Spaced repetition cards</td><td><span class="badge badge-gold">Coming soon</span></td></tr>
+            <tr><td>🚀 <strong>DRDO Gap</strong></td><td>"Get into DRDO"</td><td>Score vs PSU syllabus</td><td><span class="badge badge-gold">Coming soon</span></td></tr>
+            <tr><td>🧘 <strong>Health Break</strong></td><td>"3+ hours study"</td><td>Force-lock + 15-min timer</td><td><span class="badge badge-gold">Coming soon</span></td></tr>
+            <tr><td>🤖 <strong>AI Tutor</strong></td><td>"Personal tutor"</td><td>Custom avatar, personality, language</td><td><span class="badge badge-blue">Requires Gemini key</span></td></tr>
+            <tr><td>🌍 <strong>Global Courses</strong></td><td>"Best lectures"</td><td>NPTEL, MIT, Coursera in one place</td><td><span class="badge badge-gold">Coming soon</span></td></tr>
+            <tr><td>🎬 <strong>Video → Notes</strong></td><td>"Lecture video"</td><td>Notes in 10+ languages</td><td><span class="badge badge-gold">Coming soon</span></td></tr>
+            <tr><td>📸 <strong>Doubt Scanner</strong></td><td>"Handwritten doubt"</td><td>AI video + step solution</td><td><span class="badge badge-gold">Coming soon</span></td></tr>
           </tbody>
         </table>
       </div>
