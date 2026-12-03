@@ -3,6 +3,7 @@
 // ════════════════════════════════════════════════
 const BACKEND_URL = "http://localhost:4000/api"; // Change to Render URL when deployed
 let GEMINI_KEY = localStorage.getItem('gkey') || '';
+localStorage.removeItem('local_users');
 
 // ════════════════════════════════════════════════
 //  STATE
@@ -119,15 +120,7 @@ async function handleSignIn() {
     hideStatus('si-status');
     enterApp(result.user);
   } else {
-    // Fallback to local storage (works without backend)
-    const localUsers = JSON.parse(localStorage.getItem('local_users') || '{}');
-    const localUser  = localUsers[email];
-    if (localUser && localUser.password === pass) {
-      currentUser = localUser;
-      enterApp(localUser);
-    } else {
-      showStatus('si-status', '❌ ' + (result.message || 'Wrong email or password'), 'error');
-    }
+    showStatus('si-status', '❌ ' + (result.message || 'Sign in failed.'), 'error');
   }
 }
 
@@ -161,20 +154,13 @@ async function handleRegister() {
     hideStatus('r-status');
     enterApp(result.user);
   } else {
-    // Fallback: save locally (works even without backend!)
-    const localUsers = JSON.parse(localStorage.getItem('local_users') || '{}');
-    if (localUsers[email]) {
-      showStatus('r-status', '❌ Email already registered. Please sign in.', 'error');
-      return;
-    }
-    const newUser = { name, email, password: pass, stream, xp: 0, level: 1, streak: 1 };
-    localUsers[email] = newUser;
-    localStorage.setItem('local_users', JSON.stringify(localUsers));
-    currentUser = newUser;
-    hideStatus('r-status');
-    showToast('✅ Account created (local mode)!');
-    enterApp(newUser);
+    showStatus('r-status', '❌ ' + (result.message || 'Account creation failed.'), 'error');
   }
+}
+
+function enterDemoPreview() {
+  currentUser = { name: 'Demo Student', xp: 0, streak: 1 };
+  enterApp(currentUser);
 }
 
 // ════════════════════════════════════════════════
@@ -232,8 +218,6 @@ function addXP(amt) {
   userXP += amt;
   if (currentUser) {
     currentUser.xp = userXP;
-    const stored = JSON.parse(localStorage.getItem('local_users') || '{}');
-    if (stored[currentUser.email]) { stored[currentUser.email].xp = userXP; localStorage.setItem('local_users', JSON.stringify(stored)); }
   }
   updateXPUI();
   showToast('+' + amt + ' XP earned! ⚡');

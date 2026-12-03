@@ -21,7 +21,7 @@ py -m http.server 8000
 
 Open [http://localhost:8000/EduNova-SourceCode-TeamSynapse.html](http://localhost:8000/EduNova-SourceCode-TeamSynapse.html). You can also open the HTML file directly in a browser, though serving it locally is more representative of deployment.
 
-The optional backend is **not included**. The page expects an API at `http://localhost:4000/api`, including `/auth/login` and `/auth/register`; when it cannot connect, registration and sign-in fall back to browser-local demo accounts. The included ZIP contains the same page as `EduNova-Final.html`.
+The optional backend is **not included**. Account sign-in and registration require an API at `http://localhost:4000/api`, including `/auth/login` and `/auth/register`. Use **Enter Demo Preview** to explore the UI without creating an account; this is not authentication. The included ZIP contains the app page and its CSS/JavaScript assets.
 
 ## AI tutor
 
@@ -39,7 +39,7 @@ The tutor calls Google’s Gemini API directly from the browser. Use the key but
 ## Current scope and known limitations
 
 - Most screens are UI mockups with sample progress, course, and peer data. Video-note generation, doubt scanning/camera capture, and several other screen actions are not implemented.
-- Demo authentication stores local account data, including passwords, in `localStorage`; it is not secure authentication and should not be used for real accounts.
+- Demo preview does not create an account or persist credentials. Real sign-in requires the optional backend; never enter real credentials in this prototype.
 - There is no backend source, dependency manifest, automated test suite, or deployment configuration in this repository.
 - The tutor requires a valid Gemini API key and network access. The API key is exposed to the browser by design in this prototype.
 
