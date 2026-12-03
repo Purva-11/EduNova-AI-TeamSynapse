@@ -902,7 +902,13 @@ async function sendMsg() {
   const msgs = document.getElementById('chatMsgs');
   const uMsg = document.createElement('div');
   uMsg.className = 'msg user';
-  uMsg.innerHTML = '<div class="mavatar">👤</div><div class="mbubble">' + text + '</div>';
+  const uAvatar = document.createElement('div');
+  uAvatar.className = 'mavatar';
+  uAvatar.textContent = '👤';
+  const uBubble = document.createElement('div');
+  uBubble.className = 'mbubble';
+  uBubble.textContent = text;
+  uMsg.append(uAvatar, uBubble);
   msgs.appendChild(uMsg);
   inp.value = '';
   msgs.scrollTop = msgs.scrollHeight;
@@ -913,4 +919,46 @@ async function sendMsg() {
   const tData   = tutors[pVal] || tutors.friendly;
 
   const typing = document.createElement('div');
-  typing.class
+  typing.className = 'typing-ind';
+  for (let i = 0; i < 3; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'dot';
+    typing.appendChild(dot);
+  }
+  msgs.appendChild(typing);
+  msgs.scrollTop = msgs.scrollHeight;
+
+  const history = chatHistory.slice(-8).map(({ role, text: message }) =>
+    `${role === 'user' ? 'Student' : 'Tutor'}: ${message}`
+  );
+  const prompt = [
+    tData.prompt,
+    `Respond in ${lang}.`,
+    'Keep the explanation helpful and focused.',
+    ...history,
+    `Student: ${text}`,
+    'Tutor:'
+  ].join('\n');
+
+  const response = await callGemini(prompt);
+  typing.remove();
+
+  const aiMsg = document.createElement('div');
+  aiMsg.className = 'msg ai';
+  const aiAvatar = document.createElement('div');
+  aiAvatar.className = 'mavatar';
+  aiAvatar.textContent = av;
+  const aiBubble = document.createElement('div');
+  aiBubble.className = 'mbubble';
+  aiBubble.textContent = response;
+  aiMsg.append(aiAvatar, aiBubble);
+  msgs.appendChild(aiMsg);
+  msgs.scrollTop = msgs.scrollHeight;
+
+  chatHistory.push({ role: 'user', text }, { role: 'assistant', text: response });
+  addXP(5);
+}
+
+</script>
+</body>
+</html>
