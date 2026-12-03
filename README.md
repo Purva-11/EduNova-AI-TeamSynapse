@@ -1,5 +1,14 @@
 # EduNova AI
 
+## Screenshots
+
+Add these captures under `docs/screenshots/`:
+
+![Student dashboard](docs/screenshots/dashboard.png)
+![AI tutor conversation](docs/screenshots/ai-tutor.png)
+![Video Notes coming-soon screen](docs/screenshots/video-notes.png)
+![Doubt Scanner coming-soon screen](docs/screenshots/doubt-scanner.png)
+
 EduNova AI is a single-page learning-platform prototype. Its HTML page presents a student dashboard, tutor chat, course recommendations, progress views, and study-support screens. The repository currently contains a front-end demo, not a complete or production-ready learning service.
 
 ## Run locally
