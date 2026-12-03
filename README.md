@@ -31,8 +31,10 @@ The tutor calls Google’s Gemini API directly from the browser. Use the key but
 
 | Path | Purpose |
 | --- | --- |
-| `EduNova-SourceCode-TeamSynapse.html` | Main app page; markup, styles, and JavaScript are currently in one file. |
-| `EduNova-TeamSynapse-SourceCode.zip` | Packaged copy of the same page, named `EduNova-Final.html` inside the archive. |
+| `EduNova-SourceCode-TeamSynapse.html` | Main app page and markup. |
+| `style.css` | App styles. |
+| `app.js` | App behavior. |
+| `EduNova-TeamSynapse-SourceCode.zip` | Packaged app page and its CSS/JavaScript assets. |
 
 ## Current scope and known limitations
 
