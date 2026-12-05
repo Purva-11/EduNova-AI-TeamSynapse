@@ -3,6 +3,8 @@
 // ════════════════════════════════════════════════
 const DEMO_MESSAGE_LIMIT = 3;
 const auth = firebase.initializeApp(firebaseConfig).auth();
+const BREAK_REMINDER_MINUTES = 25;
+const BREAK_SNOOZE_MINUTES = 10;
 localStorage.removeItem('gkey');
 localStorage.removeItem('local_users');
 localStorage.removeItem('edunova_token');
@@ -17,8 +19,8 @@ let demoMessageCount = 0;
 let chatHistory = [];
 let userXP = 0;
 let sessionSecs = 0;
+let nextBreakReminderSecs = BREAK_REMINDER_MINUTES * 60;
 let sessionTimer = null;
-let breakInterval = null;
 
 // ════════════════════════════════════════════════
 //  TAB SWITCHING — LOGIN PAGE
@@ -230,6 +232,8 @@ function handleLogout() {
 function showLoginScreen() {
   clearInterval(sessionTimer);
   sessionTimer = null;
+  sessionSecs = 0;
+  nextBreakReminderSecs = BREAK_REMINDER_MINUTES * 60;
   document.getElementById('authLoading').style.display = 'none';
   document.getElementById('loginPage').classList.add('active');
   document.getElementById('loginPage').style.display = 'flex';
@@ -286,32 +290,28 @@ function updateXPUI() {
 //  SESSION TIMER
 // ════════════════════════════════════════════════
 function startSessionTimer() {
-  clearInterval(sessionTimer);
+  if (sessionTimer) return;
   sessionTimer = setInterval(() => {
+    const healthModal = document.getElementById('healthModal');
+    if (document.hidden || healthModal.classList.contains('show')) return;
+
     sessionSecs++;
     const pct = Math.min((sessionSecs / 10800) * 100, 100);
     const bar = document.getElementById('sessionBar');
     if (bar) bar.style.width = pct + '%';
-    if (sessionSecs === 45) document.getElementById('healthModal').classList.add('show');
+    if (sessionSecs >= nextBreakReminderSecs) healthModal.classList.add('show');
   }, 1000);
+}
+function closeHealthReminder(delayMinutes, message) {
+  document.getElementById('healthModal').classList.remove('show');
+  nextBreakReminderSecs = sessionSecs + delayMinutes * 60;
+  showToast(message);
+}
+function snoozeHealth() {
+  closeHealthReminder(BREAK_SNOOZE_MINUTES, '⏰ Break reminder snoozed for 10 minutes.');
 }
 function dismissHealth() {
-  document.getElementById('healthModal').classList.remove('show');
-  clearInterval(breakInterval);
-  sessionSecs = 0;
-  showToast('✅ Enjoy your break! 💙');
-}
-let breakCD = 900;
-function startBreakTimer() {
-  clearInterval(breakInterval);
-  breakCD = 900;
-  breakInterval = setInterval(() => {
-    breakCD--;
-    const m = String(Math.floor(breakCD/60)).padStart(2,'0');
-    const s = String(breakCD%60).padStart(2,'0');
-    document.getElementById('breakTimer').textContent = m + ':' + s;
-    if (breakCD <= 0) { clearInterval(breakInterval); document.getElementById('healthModal').classList.remove('show'); sessionSecs = 0; showToast("🎉 Break done! Let's go!"); }
-  }, 1000);
+  closeHealthReminder(BREAK_REMINDER_MINUTES, '✅ Reminder dismissed. Take care!');
 }
 
 // ════════════════════════════════════════════════
