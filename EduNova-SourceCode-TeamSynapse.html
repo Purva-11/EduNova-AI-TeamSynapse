@@ -161,13 +161,13 @@
     <!-- AI TUTOR -->
     <section id="sec-tutor" style="display:none;">
       <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:700;margin-bottom:5px;">🤖 AI Tutor</div>
-      <div style="color:var(--text2);font-size:13px;margin-bottom:22px;">Real AI powered by Google Gemini — personalize your tutor below.</div>
+      <div style="color:var(--text2);font-size:13px;margin-bottom:22px;">Gemini-powered tutor. API credentials are kept server-side.</div>
       <div class="chat-wrap">
         <div style="display:flex;flex-direction:column;gap:12px;overflow-y:auto;">
           <div class="tutor-card">
             <span class="tav-big" id="tutorAv">🧑‍🏫</span>
             <div class="tname" id="tutorNm">Prof. Nova</div>
-            <div class="tstatus">Online · Gemini AI</div>
+            <div class="tstatus">Gemini AI · Server-side</div>
             <div style="margin-top:11px;text-align:left;">
               <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px;">Personality</label>
               <select class="inp" id="personalitySel" onchange="changeTutor(this.value)">
@@ -199,15 +199,14 @@
         <div class="chat-main">
           <div class="chat-hdr">
             <div style="font-size:24px;" id="chatAv">🧑‍🏫</div>
-            <div><div style="font-weight:600;font-size:13px;" id="chatNm">Prof. Nova</div><div style="font-size:10px;color:var(--accent3);">● Powered by Google Gemini (FREE)</div></div>
+            <div><div style="font-weight:600;font-size:13px;" id="chatNm">Prof. Nova</div><div style="font-size:10px;color:var(--accent3);">● Powered by Google Gemini</div></div>
           </div>
           <div class="chat-msgs" id="chatMsgs">
             <div class="msg ai"><div class="mavatar">🧑‍🏫</div><div class="mbubble">Hello! I'm Prof. Nova. I've reviewed your progress — strong in Python, needs work on Digital Electronics. What would you like to learn today? 🎓</div></div>
-            <div class="msg ai"><div class="mavatar">🧑‍🏫</div><div class="mbubble">💡 Tip: Add your FREE Gemini API key using the key icon to enable real AI responses. Get it free from aistudio.google.com/app/apikey</div></div>
+            <div class="msg ai"><div class="mavatar">🧑‍🏫</div><div class="mbubble">💡 Ask a question to get started. The tutor API must be deployed and configured to respond.</div></div>
           </div>
           <div class="chat-inp">
             <input class="inp" id="chatInput" placeholder="Ask anything..." onkeydown="if(event.key==='Enter')sendMsg()" style="flex:1;">
-            <button class="btn btn-ghost" style="padding:8px 11px;" title="Add Gemini API Key" onclick="promptAPIKey()">🔑</button>
             <button class="btn btn-accent" onclick="sendMsg()">Send →</button>
           </div>
         </div>
@@ -378,7 +377,7 @@
             <tr><td>🃏 <strong>Flashcard SRS</strong></td><td>"I forget things"</td><td>Spaced repetition cards</td><td><span class="badge badge-gold">Coming soon</span></td></tr>
             <tr><td>🚀 <strong>DRDO Gap</strong></td><td>"Get into DRDO"</td><td>Score vs PSU syllabus</td><td><span class="badge badge-gold">Coming soon</span></td></tr>
             <tr><td>🧘 <strong>Health Break</strong></td><td>"3+ hours study"</td><td>Force-lock + 15-min timer</td><td><span class="badge badge-gold">Coming soon</span></td></tr>
-            <tr><td>🤖 <strong>AI Tutor</strong></td><td>"Personal tutor"</td><td>Custom avatar, personality, language</td><td><span class="badge badge-blue">Requires Gemini key</span></td></tr>
+            <tr><td>🤖 <strong>AI Tutor</strong></td><td>"Personal tutor"</td><td>Custom avatar, personality, language</td><td><span class="badge badge-blue">Requires server configuration</span></td></tr>
             <tr><td>🌍 <strong>Global Courses</strong></td><td>"Best lectures"</td><td>NPTEL, MIT, Coursera in one place</td><td><span class="badge badge-gold">Coming soon</span></td></tr>
             <tr><td>🎬 <strong>Video → Notes</strong></td><td>"Lecture video"</td><td>Notes in 10+ languages</td><td><span class="badge badge-gold">Coming soon</span></td></tr>
             <tr><td>📸 <strong>Doubt Scanner</strong></td><td>"Handwritten doubt"</td><td>AI video + step solution</td><td><span class="badge badge-gold">Coming soon</span></td></tr>

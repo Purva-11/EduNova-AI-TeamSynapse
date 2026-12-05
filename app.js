@@ -2,7 +2,7 @@
 //  CONFIGURATION — Edit these lines only
 // ════════════════════════════════════════════════
 const BACKEND_URL = "http://localhost:4000/api"; // Change to Render URL when deployed
-let GEMINI_KEY = localStorage.getItem('gkey') || '';
+localStorage.removeItem('gkey');
 localStorage.removeItem('local_users');
 
 // ════════════════════════════════════════════════
@@ -59,40 +59,34 @@ async function callBackend(endpoint, method, body) {
 }
 
 // ════════════════════════════════════════════════
-//  GEMINI AI CALL (direct from frontend)
+//  SERVER-SIDE AI TUTOR CALL
 // ════════════════════════════════════════════════
-async function callGemini(prompt) {
-  if (!GEMINI_KEY) {
-    return "⚠️ No Gemini API key found. Click the 🔑 button and paste your free key from aistudio.google.com/app/apikey";
-  }
+async function callTutor(message, history, systemInstruction) {
   try {
-    const res = await fetch(
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=' + GEMINI_KEY,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { maxOutputTokens: 600, temperature: 0.7 }
-        })
-      }
-    );
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message, history, systemInstruction })
+    });
     const data = await res.json();
-    if (data.error) return '⚠️ Gemini Error: ' + data.error.message;
-    return data.candidates?.[0]?.content?.parts?.[0]?.text || 'No response from AI.';
-  } catch (err) {
-    return '⚠️ Network error: ' + err.message;
-  }
-}
-
-function promptAPIKey() {
-  const key = prompt('Paste your FREE Gemini API key here:\n(Get it from aistudio.google.com/app/apikey)');
-  if (key && key.startsWith('AIza')) {
-    GEMINI_KEY = key;
-    localStorage.setItem('gkey', key);
-    showToast('✅ Gemini API key saved! Real AI is now active.');
-  } else if (key) {
-    showToast('❌ Invalid key. Should start with AIza...');
+    if (!res.ok) {
+      return {
+        reply: data.error || 'The tutor is unavailable right now. Please try again later.',
+        error: true
+      };
+    }
+    if (typeof data.reply !== 'string' || !data.reply.trim()) {
+      return {
+        reply: 'The tutor could not create a reply. Please try again later.',
+        error: true
+      };
+    }
+    return { reply: data.reply, error: false };
+  } catch {
+    return {
+      reply: 'Sorry, I could not reach the tutor service. Please try again later.',
+      error: true
+    };
   }
 }
 
@@ -330,19 +324,17 @@ async function sendMsg() {
   msgs.appendChild(typing);
   msgs.scrollTop = msgs.scrollHeight;
 
-  const history = chatHistory.slice(-8).map(({ role, text: message }) =>
-    `${role === 'user' ? 'Student' : 'Tutor'}: ${message}`
-  );
-  const prompt = [
+  const systemInstruction = [
     tData.prompt,
     `Respond in ${lang}.`,
     'Keep the explanation helpful and focused.',
-    ...history,
-    `Student: ${text}`,
-    'Tutor:'
   ].join('\n');
 
-  const response = await callGemini(prompt);
+  const { reply: response, error } = await callTutor(
+    text,
+    chatHistory.slice(-8),
+    systemInstruction
+  );
   typing.remove();
 
   const aiMsg = document.createElement('div');
@@ -357,6 +349,8 @@ async function sendMsg() {
   msgs.appendChild(aiMsg);
   msgs.scrollTop = msgs.scrollHeight;
 
-  chatHistory.push({ role: 'user', text }, { role: 'assistant', text: response });
-  addXP(5);
+  if (!error) {
+    chatHistory.push({ role: 'user', text }, { role: 'assistant', text: response });
+    addXP(5);
+  }
 }
