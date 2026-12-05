@@ -1,18 +1,26 @@
 // ════════════════════════════════════════════════
 //  CONFIGURATION — Edit these lines only
 // ════════════════════════════════════════════════
-const BACKEND_URL = "http://localhost:4000/api"; // Change to Render URL when deployed
+const DEMO_MESSAGE_LIMIT = 3;
+const auth = firebase.initializeApp(firebaseConfig).auth();
+const BREAK_REMINDER_MINUTES = 25;
+const BREAK_SNOOZE_MINUTES = 10;
 localStorage.removeItem('gkey');
 localStorage.removeItem('local_users');
+localStorage.removeItem('edunova_token');
+localStorage.removeItem('edunova_user');
 
 // ════════════════════════════════════════════════
 //  STATE
 // ════════════════════════════════════════════════
 let currentUser = null;
+let demoMode = false;
+let demoMessageCount = 0;
 let chatHistory = [];
 let userXP = 0;
 let sessionSecs = 0;
-let breakInterval = null;
+let nextBreakReminderSecs = BREAK_REMINDER_MINUTES * 60;
+let sessionTimer = null;
 
 // ════════════════════════════════════════════════
 //  TAB SWITCHING — LOGIN PAGE
@@ -40,33 +48,26 @@ function hideStatus(id) {
 }
 
 // ════════════════════════════════════════════════
-//  BACKEND API CALL
-// ════════════════════════════════════════════════
-async function callBackend(endpoint, method, body) {
-  const headers = { 'Content-Type': 'application/json' };
-  const token = localStorage.getItem('edunova_token');
-  if (token) headers['Authorization'] = 'Bearer ' + token;
-  try {
-    const res = await fetch(BACKEND_URL + endpoint, {
-      method: method || 'GET',
-      headers,
-      body: body ? JSON.stringify(body) : undefined
-    });
-    return await res.json();
-  } catch (err) {
-    return { success: false, message: 'Cannot connect to backend. Make sure it is running.' };
-  }
-}
-
-// ════════════════════════════════════════════════
 //  SERVER-SIDE AI TUTOR CALL
 // ════════════════════════════════════════════════
 async function callTutor(message, history, systemInstruction) {
   try {
+    const headers = { 'Content-Type': 'application/json' };
+    const body = { message, history, systemInstruction };
+    if (demoMode) {
+      body.demo = true;
+    } else {
+      const user = auth.currentUser;
+      if (!user) {
+        return { reply: 'Please sign in again to continue chatting.', error: true };
+      }
+      headers.Authorization = `Bearer ${await user.getIdToken()}`;
+    }
+
     const res = await fetch('/api/chat', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message, history, systemInstruction })
+      headers,
+      body: JSON.stringify(body)
     });
     const data = await res.json();
     if (!res.ok) {
@@ -90,12 +91,30 @@ async function callTutor(message, history, systemInstruction) {
   }
 }
 
+function friendlyAuthError(error) {
+  const messages = {
+    'auth/email-already-in-use': 'That email already has an account. Sign in instead.',
+    'auth/invalid-email': 'Enter a valid email address.',
+    'auth/invalid-credential': 'Email or password is incorrect. Check your details and try again.',
+    'auth/user-not-found': 'No account was found for that email. You can create one instead.',
+    'auth/wrong-password': 'That password is incorrect. Try again or reset your password.',
+    'auth/weak-password': 'Choose a stronger password with at least 6 characters.',
+    'auth/network-request-failed': 'Network connection failed. Check your connection and try again.',
+    'auth/popup-blocked': 'Your browser blocked the Google sign-in popup. Allow popups and try again.',
+    'auth/popup-closed-by-user': 'The Google sign-in window was closed before finishing.',
+    'auth/unauthorized-domain': 'This site is not authorized for Firebase sign-in yet. Add its domain in Firebase Authentication settings.',
+    'auth/operation-not-allowed': 'This sign-in method is not enabled in Firebase Authentication settings.',
+    'auth/too-many-requests': 'Too many attempts. Wait a little while, then try again.'
+  };
+  return messages[error.code] || 'We could not complete sign-in. Please check your details and try again.';
+}
+
 // ════════════════════════════════════════════════
 //  SIGN IN
 // ════════════════════════════════════════════════
 async function handleSignIn() {
   const email = document.getElementById('si-email').value.trim();
-  const pass  = document.getElementById('si-pass').value.trim();
+  const pass  = document.getElementById('si-pass').value;
 
   if (!email || !pass) {
     showStatus('si-status', '❗ Please enter email and password', 'error');
@@ -103,18 +122,11 @@ async function handleSignIn() {
   }
 
   showStatus('si-status', '🔄 Signing in...', 'loading');
-
-  // Try backend first
-  const result = await callBackend('/auth/login', 'POST', { email, password: pass });
-
-  if (result.success) {
-    localStorage.setItem('edunova_token', result.token);
-    localStorage.setItem('edunova_user', JSON.stringify(result.user));
-    currentUser = result.user;
+  try {
+    await auth.signInWithEmailAndPassword(email, pass);
     hideStatus('si-status');
-    enterApp(result.user);
-  } else {
-    showStatus('si-status', '❌ ' + (result.message || 'Sign in failed.'), 'error');
+  } catch (error) {
+    showStatus('si-status', friendlyAuthError(error), 'error');
   }
 }
 
@@ -124,8 +136,7 @@ async function handleSignIn() {
 async function handleRegister() {
   const name   = document.getElementById('r-name').value.trim();
   const email  = document.getElementById('r-email').value.trim();
-  const pass   = document.getElementById('r-pass').value.trim();
-  const stream = document.getElementById('r-stream').value;
+  const pass   = document.getElementById('r-pass').value;
 
   if (!name || !email || !pass) {
     showStatus('r-status', '❗ Please fill all fields', 'error');
@@ -137,23 +148,45 @@ async function handleRegister() {
   }
 
   showStatus('r-status', '🔄 Creating your account...', 'loading');
-
-  // Try backend first
-  const result = await callBackend('/auth/register', 'POST', { name, email, password: pass, stream });
-
-  if (result.success) {
-    localStorage.setItem('edunova_token', result.token);
-    localStorage.setItem('edunova_user', JSON.stringify(result.user));
-    currentUser = result.user;
+  try {
+    const credential = await auth.createUserWithEmailAndPassword(email, pass);
+    if (name) await credential.user.updateProfile({ displayName: name });
     hideStatus('r-status');
-    enterApp(result.user);
-  } else {
-    showStatus('r-status', '❌ ' + (result.message || 'Account creation failed.'), 'error');
+  } catch (error) {
+    showStatus('r-status', friendlyAuthError(error), 'error');
+  }
+}
+
+async function handleForgotPassword() {
+  const email = document.getElementById('si-email').value.trim();
+  if (!email) {
+    showStatus('si-status', 'Enter your email address first, then choose Forgot password.', 'error');
+    return;
+  }
+  showStatus('si-status', 'Sending password reset email…', 'loading');
+  try {
+    await auth.sendPasswordResetEmail(email);
+    showStatus('si-status', 'If an account exists for that email, a password reset link is on its way.', 'success');
+  } catch (error) {
+    showStatus('si-status', friendlyAuthError(error), 'error');
+  }
+}
+
+async function handleGoogleSignIn() {
+  try {
+    await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+  } catch (error) {
+    const message = friendlyAuthError(error);
+    showStatus('si-status', message, 'error');
+    showStatus('r-status', message, 'error');
   }
 }
 
 function enterDemoPreview() {
-  currentUser = { name: 'Demo Student', xp: 0, streak: 1 };
+  demoMode = true;
+  demoMessageCount = 0;
+  chatHistory = [];
+  currentUser = { displayName: 'Demo Student', email: 'Demo account', xp: 0, streak: 1 };
   enterApp(currentUser);
 }
 
@@ -161,6 +194,9 @@ function enterDemoPreview() {
 //  ENTER APP AFTER LOGIN
 // ════════════════════════════════════════════════
 function enterApp(user) {
+  document.getElementById('authLoading').style.display = 'none';
+  document.getElementById('userIdentity').textContent =
+    demoMode ? 'Demo preview' : (user.displayName || user.email || 'Student');
   document.getElementById('loginPage').style.display  = 'none';
   document.getElementById('appPage').classList.add('active');
   document.getElementById('appPage').style.display   = 'flex';
@@ -170,11 +206,12 @@ function enterApp(user) {
 
   const h   = new Date().getHours();
   const tod = h < 12 ? 'Morning' : h < 17 ? 'Afternoon' : 'Evening';
-  document.getElementById('heroGreeting').textContent = 'Good ' + tod + ', ' + user.name + '! 🌟';
+  const name = user.displayName || user.name || user.email || 'Student';
+  document.getElementById('heroGreeting').textContent = 'Good ' + tod + ', ' + name + '! 🌟';
   document.getElementById('streakTxt').textContent    = (user.streak || 1) + '-day streak';
   document.getElementById('streakNum').textContent    = (user.streak || 1) + '🔥';
 
-  showToast('👋 Welcome, ' + user.name + '! Let\'s learn! 🚀');
+  showToast('👋 Welcome, ' + name + '! Let\'s learn! 🚀');
   startSessionTimer();
 }
 
@@ -182,16 +219,41 @@ function enterApp(user) {
 //  LOGOUT
 // ════════════════════════════════════════════════
 function handleLogout() {
-  if (!confirm('Sign out of EduNova?')) return;
-  localStorage.removeItem('edunova_token');
-  localStorage.removeItem('edunova_user');
+  if (demoMode) {
+    demoMode = false;
+    currentUser = null;
+    chatHistory = [];
+    showLoginScreen();
+    return;
+  }
+  auth.signOut().catch(error => showToast(friendlyAuthError(error)));
+}
+
+function showLoginScreen() {
+  clearInterval(sessionTimer);
+  sessionTimer = null;
+  sessionSecs = 0;
+  nextBreakReminderSecs = BREAK_REMINDER_MINUTES * 60;
+  document.getElementById('authLoading').style.display = 'none';
+  document.getElementById('loginPage').classList.add('active');
+  document.getElementById('loginPage').style.display = 'flex';
+  document.getElementById('appPage').classList.remove('active');
+  document.getElementById('appPage').style.display = 'none';
+  document.getElementById('userIdentity').textContent = '';
   currentUser = null;
   chatHistory = [];
-  document.getElementById('appPage').classList.remove('active');
-  document.getElementById('appPage').style.display   = 'none';
-  document.getElementById('loginPage').style.display = 'flex';
-  showToast('👋 Signed out. See you soon!');
 }
+
+auth.onAuthStateChanged(user => {
+  if (user) {
+    demoMode = false;
+    demoMessageCount = 0;
+    currentUser = user;
+    enterApp(user);
+  } else if (!demoMode) {
+    showLoginScreen();
+  }
+});
 
 // ════════════════════════════════════════════════
 //  NAV
@@ -210,9 +272,6 @@ function showSec(sec) {
 // ════════════════════════════════════════════════
 function addXP(amt) {
   userXP += amt;
-  if (currentUser) {
-    currentUser.xp = userXP;
-  }
   updateXPUI();
   showToast('+' + amt + ' XP earned! ⚡');
 }
@@ -231,31 +290,28 @@ function updateXPUI() {
 //  SESSION TIMER
 // ════════════════════════════════════════════════
 function startSessionTimer() {
-  setInterval(() => {
+  if (sessionTimer) return;
+  sessionTimer = setInterval(() => {
+    const healthModal = document.getElementById('healthModal');
+    if (document.hidden || healthModal.classList.contains('show')) return;
+
     sessionSecs++;
     const pct = Math.min((sessionSecs / 10800) * 100, 100);
     const bar = document.getElementById('sessionBar');
     if (bar) bar.style.width = pct + '%';
-    if (sessionSecs === 45) document.getElementById('healthModal').classList.add('show');
+    if (sessionSecs >= nextBreakReminderSecs) healthModal.classList.add('show');
   }, 1000);
+}
+function closeHealthReminder(delayMinutes, message) {
+  document.getElementById('healthModal').classList.remove('show');
+  nextBreakReminderSecs = sessionSecs + delayMinutes * 60;
+  showToast(message);
+}
+function snoozeHealth() {
+  closeHealthReminder(BREAK_SNOOZE_MINUTES, '⏰ Break reminder snoozed for 10 minutes.');
 }
 function dismissHealth() {
-  document.getElementById('healthModal').classList.remove('show');
-  clearInterval(breakInterval);
-  sessionSecs = 0;
-  showToast('✅ Enjoy your break! 💙');
-}
-let breakCD = 900;
-function startBreakTimer() {
-  clearInterval(breakInterval);
-  breakCD = 900;
-  breakInterval = setInterval(() => {
-    breakCD--;
-    const m = String(Math.floor(breakCD/60)).padStart(2,'0');
-    const s = String(breakCD%60).padStart(2,'0');
-    document.getElementById('breakTimer').textContent = m + ':' + s;
-    if (breakCD <= 0) { clearInterval(breakInterval); document.getElementById('healthModal').classList.remove('show'); sessionSecs = 0; showToast("🎉 Break done! Let's go!"); }
-  }, 1000);
+  closeHealthReminder(BREAK_REMINDER_MINUTES, '✅ Reminder dismissed. Take care!');
 }
 
 // ════════════════════════════════════════════════
@@ -296,6 +352,19 @@ async function sendMsg() {
   if (!text) return;
 
   const msgs = document.getElementById('chatMsgs');
+  if (demoMode && demoMessageCount >= DEMO_MESSAGE_LIMIT) {
+    const limitMsg = document.createElement('div');
+    limitMsg.className = 'msg ai';
+    const limitBubble = document.createElement('div');
+    limitBubble.className = 'mbubble';
+    limitBubble.textContent = 'Demo limit reached. Sign in or create an account to keep chatting.';
+    limitMsg.appendChild(limitBubble);
+    msgs.appendChild(limitMsg);
+    inp.value = '';
+    msgs.scrollTop = msgs.scrollHeight;
+    return;
+  }
+
   const uMsg = document.createElement('div');
   uMsg.className = 'msg user';
   const uAvatar = document.createElement('div');
@@ -330,6 +399,7 @@ async function sendMsg() {
     'Keep the explanation helpful and focused.',
   ].join('\n');
 
+  if (demoMode) demoMessageCount++;
   const { reply: response, error } = await callTutor(
     text,
     chatHistory.slice(-8),

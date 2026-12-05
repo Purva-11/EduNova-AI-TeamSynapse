@@ -1,7 +1,8 @@
 const MODEL = 'gemini-4-hydrogen';
 const MAX_MESSAGE_LENGTH = 2000;
 const MAX_HISTORY_LENGTH = 10;
-const RATE_LIMIT = 20;
+const AUTHENTICATED_RATE_LIMIT = 20;
+const DEMO_RATE_LIMIT = 3;
 const RATE_WINDOW_MS = 60 * 1000;
 const ipRequests = new Map();
 let requestsSinceCleanup = 0;
@@ -20,12 +21,12 @@ function getClientIp(req) {
   return ip || req.socket?.remoteAddress || 'unknown';
 }
 
-function isRateLimited(ip) {
+function isRateLimited(key, limit) {
   const now = Date.now();
-  const record = ipRequests.get(ip);
+  const record = ipRequests.get(key);
   if (!record || now - record.startedAt >= RATE_WINDOW_MS) {
-    ipRequests.set(ip, { startedAt: now, count: 1 });
-  } else if (record.count >= RATE_LIMIT) {
+    ipRequests.set(key, { startedAt: now, count: 1 });
+  } else if (record.count >= limit) {
     return true;
   } else {
     record.count += 1;
@@ -76,8 +77,49 @@ module.exports = async function handler(req, res) {
     return sendJson(res, 400, { error: 'Tutor settings are invalid.' });
   }
 
-  if (isRateLimited(getClientIp(req))) {
+  const demo = body.demo === true;
+  const authorization = req.headers.authorization || req.headers.Authorization || '';
+  if (demo && authorization) {
+    return sendJson(res, 400, { error: 'Demo requests must not include an authorization token.' });
+  }
+
+  const clientIp = getClientIp(req);
+  const rateLimitKey = `${demo ? 'demo' : 'authenticated'}:${clientIp}`;
+  const rateLimit = demo ? DEMO_RATE_LIMIT : AUTHENTICATED_RATE_LIMIT;
+  if (isRateLimited(rateLimitKey, rateLimit)) {
     return sendJson(res, 429, { error: 'You are sending messages too quickly. Please try again in a minute.' });
+  }
+
+  if (!demo) {
+    const tokenMatch = authorization.match(/^Bearer\s+(.+)$/i);
+    if (!tokenMatch) {
+      return sendJson(res, 401, { error: 'Sign in to use the tutor.' });
+    }
+
+    const firebaseApiKey = process.env.FIREBASE_WEB_API_KEY;
+    if (!firebaseApiKey) {
+      return sendJson(res, 503, { error: 'Authentication is not configured yet. Please try again later.' });
+    }
+
+    try {
+      const verification = await fetch(
+        `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(firebaseApiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ idToken: tokenMatch[1] })
+        }
+      );
+      if (!verification.ok) {
+        return sendJson(res, 401, { error: 'Your sign-in has expired. Sign in again to continue.' });
+      }
+      const identity = await verification.json();
+      if (!identity.users?.[0]?.localId || identity.users[0].disabled) {
+        return sendJson(res, 401, { error: 'Your sign-in could not be verified. Sign in again to continue.' });
+      }
+    } catch {
+      return sendJson(res, 503, { error: 'Authentication is temporarily unavailable. Please try again shortly.' });
+    }
   }
 
   const apiKey = process.env.GEMINI_API_KEY;
