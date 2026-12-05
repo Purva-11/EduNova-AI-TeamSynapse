@@ -1,4 +1,4 @@
-const MODEL = 'gemini-2.0-flash';
+const MODEL = 'gemini-4-hydrogen';
 const MAX_MESSAGE_LENGTH = 2000;
 const MAX_HISTORY_LENGTH = 10;
 const RATE_LIMIT = 20;
@@ -48,9 +48,12 @@ module.exports = async function handler(req, res) {
   }
 
   const body = req.body;
-  const message = body && body.message;
-  const history = body && body.history === undefined ? [] : body && body.history;
-  const systemInstruction = body && body.systemInstruction;
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return sendJson(res, 400, { error: 'Request body must be a JSON object.' });
+  }
+  const message = body.message;
+  const history = body.history === undefined ? [] : body.history;
+  const systemInstruction = body.systemInstruction;
   if (typeof message !== 'string' || !message.trim()) {
     return sendJson(res, 400, { error: 'Enter a message to continue.' });
   }
